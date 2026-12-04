@@ -111,6 +111,26 @@ function weightFor(db, pid) {
   return { weight_kg: r1(latest), trend_weight_kg: r1(trend) };
 }
 
+// The bodyweight goal for Orbit's "Get fit" progress ring (04/12/2026).
+// Only what the profile has really stored: the target_weight_kg setting and the
+// FIRST weigh-in on record as the starting point. No target set = null, so
+// Orbit draws no ring rather than inventing one.
+function weightGoalFor(db, pid) {
+  const row = db.prepare(
+    "SELECT value FROM profile_settings WHERE profile_id = $pid AND key = 'target_weight_kg'"
+  ).get({ pid });
+  const target = row ? parseFloat(row.value) : NaN;
+  if (!Number.isFinite(target) || target <= 0) return null;
+  const first = db.prepare(
+    'SELECT date, weight_kg FROM weight_log WHERE profile_id = $pid ORDER BY date ASC, id ASC LIMIT 1'
+  ).get({ pid });
+  return {
+    target_kg: target,
+    start_kg: first ? Math.round(first.weight_kg * 10) / 10 : null,
+    start_date: first ? first.date : null,
+  };
+}
+
 function lastActive(db, pid) {
   const row = db.prepare(`
     SELECT MAX(t) AS t FROM (
@@ -162,6 +182,7 @@ router.get('/', (req, res) => {
           carbs:    g.carb_goal    ?? null,
           fat:      g.fat_goal     ?? null,
         },
+        weight_goal: weightGoalFor(db, p.id),
         timezone:  tz,
         today:     { date: today,     ...dayTotals(db, p.id, today) },
         yesterday: { date: yesterday, ...dayTotals(db, p.id, yesterday) },
@@ -232,3 +253,4 @@ module.exports.requireOrbitKey = requireOrbitKey;
 // bugReports.js hand-rolled its own copy of this gate; one implementation of a
 // key check is enough, and this is the one that compares in constant time.
 module.exports.sameKey = sameKey;
+module.exports.weightGoalFor = weightGoalFor;
