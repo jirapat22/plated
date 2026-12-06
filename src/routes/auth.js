@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const crypto = require('crypto');
 const { promisify } = require('util');
 const { getDb, seedProfileDefaults, adoptOrphanData, countProfiles } = require('../db');
@@ -120,7 +121,7 @@ router.get('/status', (req, res) => {
   try {
     res.json({ hasProfiles: countProfiles(getDb()) > 0 });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -139,7 +140,7 @@ router.post('/login', loginLimiter, async (req, res) => {
 
     res.json({ token: createSession(db, profile.id, req), profile: publicProfile(profile) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -189,7 +190,7 @@ router.post('/profiles', loginLimiter, createLimiter, async (req, res) => {
     const profile = db.prepare('SELECT * FROM profiles WHERE id = $id').get({ id });
     res.status(201).json({ token: createSession(db, id, req), profile: publicProfile(profile) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -200,7 +201,7 @@ router.get('/me', requireProfile, (req, res) => {
     if (!p) return res.status(404).json({ error: 'Profile not found' });
     res.json(publicProfile(p));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -222,7 +223,7 @@ router.patch('/me', requireProfile, (req, res) => {
     }
     res.json(publicProfile(db.prepare('SELECT * FROM profiles WHERE id = $id').get({ id: req.profileId })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -259,7 +260,7 @@ router.post('/me/passcode', requireProfile, async (req, res) => {
       .run({ id: req.profileId, t: req.sessionToken }).changes;
     res.json({ success: true, signed_out: gone });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -287,7 +288,7 @@ router.get('/sessions', requireProfile, (req, res) => {
       current: r.token === req.sessionToken,
     })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -308,7 +309,7 @@ router.delete('/sessions/:id', requireProfile, (req, res) => {
       .run({ id: req.params.id, pid: req.profileId });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -321,7 +322,7 @@ router.post('/logout-others', requireProfile, (req, res) => {
       .run({ id: req.profileId, t: req.sessionToken }).changes;
     res.json({ success: true, signed_out: gone });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -379,7 +380,7 @@ router.post('/admin/passcode', requireProfile, async (req, res) => {
     db.prepare('DELETE FROM sessions WHERE profile_id = $id').run({ id: target.id });
     res.json({ success: true, name: target.name, passcode: issued });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -403,7 +404,7 @@ router.get('/admin/reset-requests', requireProfile, (req, res) => {
       return { id: r.id, stated_name: stated, message: r.message, created_at: r.created_at };
     }));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -413,7 +414,7 @@ router.post('/logout', requireProfile, (req, res) => {
     getDb().prepare('DELETE FROM sessions WHERE token = $t').run({ t: req.sessionToken });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -491,7 +492,7 @@ router.delete('/me', requireProfile, (req, res) => {
     res.json({ success: true });
   } catch (err) {
     db.exec('ROLLBACK');
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -504,7 +505,7 @@ router.get('/admin/profiles', requireProfile, (req, res) => {
     const rows = db.prepare('SELECT id, name, accent_color, is_admin FROM profiles ORDER BY id ASC').all();
     res.json(rows.map(r => ({ ...r, is_admin: !!r.is_admin })));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -528,7 +529,7 @@ router.post('/admin/set', requireProfile, (req, res) => {
     db.prepare('UPDATE profiles SET is_admin = $v WHERE id = $id').run({ v: is_admin ? 1 : 0, id: profileId });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

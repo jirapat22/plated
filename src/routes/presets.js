@@ -12,6 +12,7 @@
 // already cheap (recent foods remember your last portion), but re-cooking
 // meant retyping every ingredient and its weight.
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { isRealDate, todayLocal, tzFor } = require('../utils/tz');
 const { qtyError, trimName } = require('../utils/validate');
@@ -76,7 +77,7 @@ router.get('/', (req, res) => {
       .all({ pid: req.profileId });
     res.json(rows.map(r => readPreset(db, req.profileId, r.id)));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -110,7 +111,7 @@ router.post('/', (req, res) => {
 
     res.status(201).json(readPreset(db, pid, id));
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -143,7 +144,7 @@ router.patch('/:id', (req, res) => {
 
     res.json(readPreset(db, pid, id));
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -156,7 +157,7 @@ router.delete('/:id', (req, res) => {
     if (r.changes === 0) return res.status(404).json({ error: 'Preset not found' });
     res.json({ success: true });   // preset_items cascades (foreign_keys = ON)
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -251,7 +252,7 @@ router.post('/:id/log', (req, res) => {
     remember(db, pid, cid, 'preset-log', 201, out);
     res.status(201).json(out);
   } catch (err) {
-    res.status(err.status || 500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

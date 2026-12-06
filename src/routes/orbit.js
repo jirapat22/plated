@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const crypto = require('crypto');
 const { getDb } = require('../db');
 const { buildRangeReport, toMarkdown, toCsv } = require('../utils/report');
@@ -196,7 +197,7 @@ router.get('/', (req, res) => {
       users,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

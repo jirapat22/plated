@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, tzFor, isRealDate } = require('../utils/tz');
 const { UNREFERENCED_SQL } = require('../utils/foodAccess');
@@ -33,7 +34,7 @@ router.get('/', (req, res) => {
   try {
     res.json(getDb().prepare('SELECT * FROM leftovers WHERE profile_id = $p ORDER BY created_at DESC, id DESC')
       .all({ p: req.profileId }).map(shape));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // PATCH /:id { name } — rename. Two chilli leftovers from different days look
@@ -46,7 +47,7 @@ router.patch('/:id', (req, res) => {
       .run({ n: name.slice(0, 80), id: req.params.id, p: req.profileId });
     if (!info.changes) return res.status(404).json({ error: 'Leftover not found' });
     res.json({ success: true, name: name.slice(0, 80) });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // DELETE /:id — binned. Deliberately logs nothing: food you threw out is not
@@ -90,7 +91,7 @@ router.delete('/:id', (req, res) => {
       db.exec('COMMIT');
     } catch (e) { db.exec('ROLLBACK'); throw e; }
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // POST /:id/log { date?, meal_session_id? } — eat it. All of it: the row is
@@ -232,7 +233,7 @@ router.post('/:id/log', (req, res) => {
       calories: Math.round(part(l.calories) || 0),
       partial, remaining_g: partial && byGrams ? round1(l.quantity_g - asked) : null,
     });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 module.exports = router;

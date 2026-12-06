@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const crypto = require('crypto');
 const { getDb } = require('../db');
 
@@ -30,7 +31,7 @@ router.get('/code', (req, res) => {
     }
     res.json({ connect_code: profile.connect_code });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -43,7 +44,7 @@ router.post('/code/regenerate', (req, res) => {
     db.prepare('UPDATE profiles SET connect_code = $c WHERE id = $id').run({ c: code, id: req.profileId });
     res.json({ connect_code: code });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -60,7 +61,7 @@ router.get('/', (req, res) => {
     `).all({ pid });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -86,7 +87,7 @@ router.post('/', (req, res) => {
       .run({ a: pid, b: target.id });
     res.status(201).json(publicProfile(target));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -103,7 +104,7 @@ router.delete('/:profileId', (req, res) => {
     if (result.changes === 0) return res.status(404).json({ error: 'Not connected' });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

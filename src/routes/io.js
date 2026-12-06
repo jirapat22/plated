@@ -10,6 +10,7 @@
 // other profiles) answers 404, so a leaked key can add meals and read Pat's own
 // food/weight history (for the coach), nothing more.
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { sameKey } = require('./orbit');
 const mealsRoutes = require('./meals');
@@ -98,7 +99,7 @@ router.get('/targets', (req, res) => {
     out.trend_weight_kg = bw != null ? Math.round(bw * 10) / 10 : null;
     res.json(out);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

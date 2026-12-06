@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, tzFor, isRealDate } = require('../utils/tz');
 const { VISIBLE_SQL, UNREFERENCED_SQL } = require('../utils/foodAccess');
@@ -124,7 +125,7 @@ router.get('/', (req, res) => {
       'SELECT * FROM batches WHERE profile_id = $p ORDER BY created_at DESC'
     ).all({ p: req.profileId });
     res.json(rows.map(b => shapeBatch(b, db, req.profileId)));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // POST / — create a batch + a backing food (source 'batch', kept out of search)
@@ -168,7 +169,7 @@ router.post('/', (req, res) => {
     } catch (e) { db.exec('ROLLBACK'); throw e; }
 
     res.status(201).json({ id });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // POST /:id/portion { grams, meal_session_id?, date? } — log a portion into a
@@ -215,7 +216,7 @@ router.get('/:id/portions', (req, res) => {
       ORDER BY ms.date DESC, me.id DESC
       LIMIT 5
     `).all({ f: b.food_id, p: req.profileId, today: todayLocal(tzFor(db, req.profileId)) }));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 router.post('/:id/portion', (req, res) => {
@@ -327,7 +328,7 @@ router.post('/:id/portion', (req, res) => {
     const body = { logged_g: round1(grams), remaining_g: remaining };
     remember(db, req.profileId, cid, 'batch-portion', 201, body);
     res.status(201).json(body);
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // PATCH /:id { name?, cooked_g?, items?, remaining_g? } — edit a batch. Every
@@ -436,7 +437,7 @@ router.patch('/:id', (req, res) => {
 
     const updated = db.prepare('SELECT * FROM batches WHERE id = $id').get({ id: b.id });
     res.json(shapeBatch(updated, db, req.profileId));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // DELETE /:id — drop the batch; hide its backing food (logged history stays).
@@ -465,7 +466,7 @@ router.delete('/:id', (req, res) => {
       db.exec('COMMIT');
     } catch (e) { db.exec('ROLLBACK'); throw e; }
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 module.exports = router;

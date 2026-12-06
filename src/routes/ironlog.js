@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, localDayOf, tzFor, isRealDate, isValidTz } = require('../utils/tz');
 // IronLog is a remote server whose JSON is written straight into weight_log and
@@ -540,7 +541,7 @@ router.get('/raw', async (req, res) => {
       recent_workouts: recentRes.status  === 'fulfilled' ? recentRes.value  : { error: recentRes.reason?.message  },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -678,7 +679,7 @@ router.post('/sync', async (req, res) => {
     // why it could not.
     res.json({ synced: true, updates, ...(rejected.length ? { rejected } : {}), profile_push: pushed });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -716,7 +717,7 @@ router.post('/phase', (req, res) => {
 
     res.json({ phase, tdee, calorie_goal, ...(macros ? { macros } : {}) });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

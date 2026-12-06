@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, tzFor, isRealDate } = require('../utils/tz');
 
@@ -16,7 +17,7 @@ router.get('/', (req, res) => {
     res.json(getDb().prepare(
       'SELECT date, waist_cm FROM measurements WHERE profile_id = $pid ORDER BY date DESC LIMIT $limit'
     ).all({ pid: req.profileId, limit }));
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // POST /api/measurements { waist_cm, date? }
@@ -35,7 +36,7 @@ router.post('/', (req, res) => {
                                                   logged_at = datetime('now')
     `).run({ pid: req.profileId, d: date, w: Math.round(waist * 10) / 10 });
     res.status(201).json({ date, waist_cm: Math.round(waist * 10) / 10 });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 // DELETE /api/measurements/:date
@@ -45,7 +46,7 @@ router.delete('/:date', (req, res) => {
       .run({ pid: req.profileId, d: req.params.date });
     if (!info.changes) return res.status(404).json({ error: 'No measurement on that date' });
     res.json({ success: true });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+  } catch (err) { sendError(res, err); }
 });
 
 module.exports = router;

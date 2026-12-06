@@ -1,4 +1,5 @@
 const { getDb } = require('../db');
+const { sendError } = require('../utils/sendError');
 
 // Sessions last 30 days; after that the lock screen asks for the code again.
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -46,7 +47,7 @@ function requireProfile(req, res, next) {
     req.sessionToken = token;
     next();
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 }
 

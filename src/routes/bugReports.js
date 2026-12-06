@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { rateLimit } = require('../middleware/rateLimit');
 const { sameKey } = require('./orbit');
@@ -113,7 +114,7 @@ router.post('/', reportLimiter, async (req, res) => {
     const { id, orbit } = await captureReport({ source: src, type, message: msg, stack, context });
     res.status(201).json({ received: true, id, orbit_sent: orbit.sent, orbit_reason: orbit.reason });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -149,7 +150,7 @@ router.get('/status', (req, res, next) => {
       latest_report:    latest,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

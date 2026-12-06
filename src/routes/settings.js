@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, isValidTz, tzFor, isRealDate } = require('../utils/tz');
 const { recalcMacroGoals, trendWeight } = require('../utils/macros');
@@ -72,7 +73,7 @@ router.get('/', (req, res) => {
       trend_weight_kg: bw != null ? Math.round(bw * 10) / 10 : null,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -116,7 +117,7 @@ router.patch('/', (req, res) => {
     snapshotGoals(db, req.profileId, todayLocal(tzFor(db, req.profileId)));
     res.json(allSettings(db, req.profileId));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -147,7 +148,7 @@ router.delete('/data', (req, res) => {
     }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -168,7 +169,7 @@ router.get('/export', (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.json(payload);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -564,7 +565,7 @@ router.post('/import', express.json({ limit: '10mb' }), (req, res) => {
       skipped,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -595,7 +596,7 @@ router.get('/export-report', (req, res) => {
     res.setHeader('Content-Type', 'text/html');
     res.send(toHtml(report));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

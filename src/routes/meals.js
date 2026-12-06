@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb, canView } = require('../db');
 const { todayLocal, tzFor, isRealDate } = require('../utils/tz');
 const { goalsOn, stampGoals } = require('../utils/goals');
@@ -126,7 +127,7 @@ router.get('/day/:date', (req, res) => {
       goals: pid === req.profileId ? goalsOn(db, pid, date) : null,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -148,7 +149,7 @@ router.post('/log-status', (req, res) => {
     }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -227,7 +228,7 @@ router.get('/summary', (req, res) => {
     ).all({ pid });
     res.json(stampGoals(rows, hist));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -263,7 +264,7 @@ router.patch('/sessions/:id', (req, res) => {
     if (!session) return res.status(404).json({ error: 'Session not found' });
     res.json(session);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -303,7 +304,7 @@ router.post('/sessions', (req, res) => {
     remember(db, pid, cid, 'session-create', 201, created);
     res.status(201).json(created);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -390,7 +391,7 @@ router.post('/sessions/:id/copy', (req, res) => {
     remember(db, pid, cid, `meal-copy:${dest}`, 201, out);
     res.status(201).json(out);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -529,7 +530,7 @@ router.post('/entries/:id/leftover', (req, res) => {
       saved: isQuick ? { calories: over.calories } : { quantity_g: over.quantity_g },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -658,7 +659,7 @@ router.post('/sessions/:id/leftover', (req, res) => {
       saved: { calories: Math.round(tot.calories), quantity_g: tot.quantity_g > 0 ? round1(tot.quantity_g) : null },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -720,7 +721,7 @@ router.post('/sessions/:id/merge', (req, res) => {
       undo: { entry_ids: movedIds, name: src.name, date: src.date },
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -836,7 +837,7 @@ router.post('/log', (req, res) => {
     remember(db, pid, cid, 'meal-log', 201, out);
     res.status(201).json(out);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -912,7 +913,7 @@ router.post('/sessions/:id/entries', (req, res) => {
     remember(db, req.profileId, cid, `entry-add:${id}`, 201, entry);
     res.status(201).json(entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -1005,7 +1006,7 @@ router.patch('/entries/:id', (req, res) => {
 
     res.json(updated);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -1035,7 +1036,7 @@ router.delete('/entries/:id', (req, res) => {
     } catch (e) { db.exec('ROLLBACK'); throw e; }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -1064,7 +1065,7 @@ router.delete('/sessions/:id', (req, res) => {
     } catch (e) { db.exec('ROLLBACK'); throw e; }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

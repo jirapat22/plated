@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 const { todayLocal, tzFor, isRealDate } = require('../utils/tz');
 const { recalcMacroGoals } = require('../utils/macros');
@@ -38,7 +39,7 @@ router.get('/', (req, res) => {
     ).all({ limit, pid: req.profileId });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -58,7 +59,7 @@ router.get('/day/:date', (req, res) => {
     ).get({ date, pid: req.profileId });
     res.json(row || null);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -101,7 +102,7 @@ router.post('/', (req, res) => {
     remember(db, req.profileId, cid, 'weight', 201, body);
     res.status(201).json(body);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -116,7 +117,7 @@ router.delete('/:id', (req, res) => {
     snapshotGoals(db, req.profileId, todayLocal(tzFor(db, req.profileId)));
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -137,7 +138,7 @@ router.patch('/:id', (req, res) => {
     snapshotGoals(db, req.profileId, todayLocal(tzFor(db, req.profileId)));
     res.json(macros ? { ...entry, macros } : entry);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 

@@ -1,4 +1,5 @@
 const express = require('express');
+const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
 
 const router = express.Router();
@@ -237,7 +238,7 @@ router.get('/search', (req, res) => {
     `).all(params);
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -314,7 +315,7 @@ router.get('/recent', (req, res) => {
     `).all({ pid: req.profileId });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -331,7 +332,7 @@ router.get('/favourites', (req, res) => {
     `).all({ pid: req.profileId });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -359,7 +360,7 @@ router.get('/by-source', (req, res) => {
     `).all(q ? { pid: req.profileId, source, like: `%${q}%` } : { pid: req.profileId, source });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -420,7 +421,7 @@ router.get('/barcode/:barcode', async (req, res) => {
     if (err.name === 'TimeoutError' || err.code === 'UND_ERR_CONNECT_TIMEOUT') {
       return res.status(503).json({ error: 'Open Food Facts unreachable' });
     }
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -449,7 +450,7 @@ router.get('/:id', (req, res) => {
     if (!food) return res.status(404).json({ error: 'Food not found' });
     res.json(food);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -504,7 +505,7 @@ router.post('/', (req, res) => {
     const saved = upsertFood(getDb(), { ...food, source: food.source || 'custom', created_by_profile: req.profileId });
     res.status(201).json(saved);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -547,7 +548,7 @@ router.patch('/:id', (req, res) => {
 
     res.json(db.prepare('SELECT * FROM foods WHERE id = $id').get({ id }));
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -572,7 +573,7 @@ router.patch('/:id/favourite', (req, res) => {
 
     res.json({ id: food.id, is_favourite: next });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
@@ -593,7 +594,7 @@ router.delete('/:id', (req, res) => {
     db.prepare('UPDATE foods SET hidden = 1 WHERE id = $id').run({ id: food.id });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    sendError(res, err);
   }
 });
 
