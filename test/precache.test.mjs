@@ -30,7 +30,9 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true })
   .flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 
 test('every client module is precached', () => {
-  const modules = walk(dir('js'))
+  // Only .js files are modules. public/js/package.json only tells Node (in tests)
+  // that these files are ES modules; the browser never fetches it.
+  const modules = walk(dir('js')).filter(f => f.endsWith('.js'))
     .map(f => '/' + path.relative(dir(''), f).split(path.sep).join('/'));
   const missing = modules.filter(m => !listed.has(m));
   assert.deepStrictEqual(missing, [],
