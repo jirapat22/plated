@@ -2440,3 +2440,30 @@ canvas { max-width: 100%; }
     white-space: normal;
   }
 }
+
+/* ─── Pull-to-refresh circle (06/12/2026) ────────────────────
+   Fixed on <body>, outside the zoomed .view-container, so its size is scaled by
+   hand with --ui-scale (CLAUDE.md: every fixed element does this). app.js sets
+   top/transform/opacity while the finger moves. */
+.pull-ring {
+  position: fixed;
+  left: 50%;
+  width: calc(36px * var(--ui-scale));
+  height: calc(36px * var(--ui-scale));
+  padding: calc(8px * var(--ui-scale));
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  z-index: 150;            /* over the page, under sheets (201) and toasts */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .2s, color .15s;
+}
+.pull-ring.dragging { transition: color .15s; }   /* follow the finger, no lag */
+.pull-ring svg { width: 100%; height: 100%; display: block; }
+.pull-ring.ready, .pull-ring.spin { color: var(--accent); }
+.pull-ring.spin svg { animation: pull-spin .7s linear infinite; }
+@keyframes pull-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pull-ring.spin svg { animation: none; } }

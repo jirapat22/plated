@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plated-v293';
+const CACHE_NAME = 'plated-v294';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -23,6 +23,7 @@ const STATIC_ASSETS = [
   '/js/utils/logCheck.js',
   '/js/utils/weekBudget.js',
   '/js/utils/bugReport.js',
+  '/js/utils/refresh.js',
   '/js/utils/phase.js',
   '/js/utils/stats.js',
   '/js/utils/ironlogState.js',

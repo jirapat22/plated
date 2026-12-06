@@ -8,6 +8,7 @@ import { renderHistory }  from './views/history.js';
 import { renderTrends }   from './views/trends.js';
 import { renderFoods }    from './views/foods.js';
 import { renderSettings } from './views/settings.js';
+import { isPullStart, pullOffset, shouldAutoRefresh, PULL_TRIGGER, TIMER_EVERY_MS } from './utils/refresh.js';
 
 // Capture uncaught errors / rejections and forward to Orbit (best-effort).
 installErrorCapture();
@@ -667,6 +668,133 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 });
 setupNumpad();
 setupCreate();
+setupRefresh();
+
+// ─── Pull-to-refresh + auto refresh (Pat's note 06/12/2026) ──────────
+// Meals land from elsewhere (I.O., Ironlog, another device) and the installed
+// app stays open for days, so the screen went stale with no way to reload short
+// of tapping the active tab. Two fixes, both just re-run navigateTo(view, true),
+// the same re-render the offline queue already uses after a sync:
+//   1. swipe down at the very top of a page, past the circle's line, let go
+//   2. automatically: on coming back after a minute away, and every 5 minutes
+//      while the app sits open untouched
+// The rules (what counts as a pull, when auto is allowed) live in
+// utils/refresh.js so they can be tested without a browser.
+
+// Anything that a re-render would destroy or interrupt: a sheet mid-entry, a
+// box being typed in, the lock screen, a food being dragged (log.js adds the
+// ghost to <body> with the class entry-ghost while a food is in the air).
+function refreshBusy() {
+  if (!currentView) return true;                                         // locked
+  if (document.getElementById('app').classList.contains('hidden')) return true;
+  if (!document.getElementById('sheet').classList.contains('hidden')) return true;
+  const a = document.activeElement;
+  if (a && a.matches?.('input, textarea, select, [contenteditable]')) return true;
+  if (document.querySelector('.entry-ghost')) return true;
+  return false;
+}
+
+function refreshView() {
+  runQueue();                         // send anything waiting first, harmless if empty
+  navigateTo(currentView, true);
+}
+
+function setupRefresh() {
+  const container = document.getElementById('view-container');
+
+  // The circle. Fixed on <body> (outside the zoomed container), so it scales by
+  // hand with --ui-scale like the other fixed elements (see CLAUDE.md).
+  const ring = document.createElement('div');
+  ring.className = 'pull-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(ring);
+
+  let start = null;      // { x, y, t, scrollTop } for the current finger
+  let pulling = false;   // latched once the touch is decided to be a pull
+  let offset = 0;
+
+  const draw = () => {
+    const top = container.getBoundingClientRect().top;
+    ring.style.top = `${top}px`;
+    ring.style.transform = `translate(-50%, ${offset - 44}px) rotate(${offset * 3}deg)`;
+    ring.style.opacity = String(Math.min(1, offset / PULL_TRIGGER));
+    ring.classList.toggle('ready', offset >= PULL_TRIGGER);
+  };
+  const reset = () => {
+    pulling = false; offset = 0;
+    ring.classList.remove('ready', 'spin', 'dragging');
+    ring.style.opacity = '0';
+    ring.style.transform = 'translate(-50%, -44px)';
+  };
+
+  container.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || refreshBusy()) { start = null; return; }
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY, t: Date.now(), scrollTop: container.scrollTop };
+    pulling = false;
+  }, { passive: true });
+
+  container.addEventListener('touchmove', e => {
+    if (!start) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (!pulling) {
+      // Decide once. Anything that isn't a pull (a scroll, a held food) stops
+      // asking for the rest of this touch.
+      if (isPullStart({ startScrollTop: start.scrollTop, dx, dy, elapsedMs: Date.now() - start.t })) {
+        pulling = true;
+        ring.classList.add('dragging');
+      } else if (Math.abs(dx) > 10 || Math.abs(dy) > 10 || Date.now() - start.t >= 200) {
+        start = null; return;
+      } else return;
+    }
+    offset = pullOffset(dy);
+    draw();
+  }, { passive: true });
+
+  const end = () => {
+    if (pulling && offset >= PULL_TRIGGER && !refreshBusy()) {
+      ring.classList.remove('dragging');
+      ring.classList.add('spin');
+      offset = PULL_TRIGGER; draw();
+      refreshView();
+      setTimeout(reset, 700);          // long enough to see it happen
+    } else if (pulling) {
+      reset();
+    }
+    start = null;
+  };
+  container.addEventListener('touchend', end, { passive: true });
+  container.addEventListener('touchcancel', () => { reset(); start = null; }, { passive: true });
+  reset();
+
+  // Auto refresh. "Idle" = no touch, scroll, key or click for IDLE_FOR_MS.
+  let lastActive = Date.now();
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
+    document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
+  }
+  container.addEventListener('scroll', () => { lastActive = Date.now(); }, { passive: true });
+
+  let hiddenAt = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    const hiddenMs = hiddenAt ? Date.now() - hiddenAt : 0;
+    hiddenAt = null;
+    if (shouldAutoRefresh({ reason: 'return', busy: refreshBusy(), hiddenMs })) refreshView();
+  });
+
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (!shouldAutoRefresh({ reason: 'timer', busy: refreshBusy(), idleMs: Date.now() - lastActive })) return;
+    // Keep the reader's place: the view re-renders from scratch, and its data
+    // arrives a moment later, so put the scroll back twice.
+    const y = container.scrollTop;
+    refreshView();
+    lastActive = Date.now();           // count the reload itself as activity
+    if (y > 0) for (const ms of [300, 900]) setTimeout(() => { container.scrollTop = y; }, ms);
+  }, TIMER_EVERY_MS);
+}
 
 // Boot: resume an existing session, else show the lock screen
 (async () => {
