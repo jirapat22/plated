@@ -183,6 +183,18 @@ test('a leftover cannot be logged onto a day that does not exist', async () => {
   assert.strictEqual((await api('GET', `/api/meals/day/${landed}`)).status, 200);
 });
 
+// ── backup file name ────────────────────────────────────────────────────────
+// It used the UTC date, so every NZ morning (until 1pm) the file was named after
+// yesterday. It must be the profile's local day.
+test('the export file is named after the local day, not the UTC one', async () => {
+  const r = await api('GET', '/api/settings/export');
+  assert.strictEqual(r.status, 200);
+  const name = /filename="plated-export-(\d{4}-\d{2}-\d{2})\.json"/.exec(r.headers.get('content-disposition'))?.[1];
+  // Same formula as src/utils/tz.js todayLocal, for the default Pacific/Auckland zone.
+  const local = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland' }).format(new Date());
+  assert.strictEqual(name, local);
+});
+
 // ── import is a trust boundary too ──────────────────────────────────────────
 // It banded measurements ("an import is no more trusted than a form") and left
 // the three original tables wide open: junk dates, out-of-band weights, text in

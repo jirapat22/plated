@@ -161,7 +161,9 @@ router.get('/export', (req, res) => {
     const db = getDb();
     const pid = req.profileId;
     const payload = buildExportPayload(db, pid);
-    const filename = `plated-export-${new Date().toISOString().split('T')[0]}.json`;
+    // Name the file after the profile's LOCAL day: the UTC date is yesterday's
+    // in NZ every morning until 1pm (see "Dates are local calendar days" in CLAUDE.md).
+    const filename = `plated-export-${todayLocal(tzFor(db, pid))}.json`;
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.setHeader('Content-Type', 'application/json');
     res.json(payload);
