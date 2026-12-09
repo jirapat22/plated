@@ -24,8 +24,8 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 60;                         // safety stop (60k products) if the count ever looks wrong
 const PAGE_GAP_MS = 7000;                     // OFF allows ~10 search calls a minute: stay under it
 const REFRESH_EVERY_MS = 7 * 24 * 3600e3;     // weekly
-const MIN_PRODUCTS = 1000;
-const PARTIAL_REFRESH_MS = 24 * 3600e3;          // a partial copy is retried daily                    // a "refresh" with fewer than this is treated as broken: keep the old file
+const MIN_PRODUCTS = 1000;                    // a "refresh" with fewer than this is treated as broken: keep the old file
+const PARTIAL_REFRESH_MS = 24 * 3600e3;       // a partial copy is retried daily
 const USER_AGENT = 'Plated/1.0 (personal nutrition app)';
 
 // Only the nutriment keys mapOFFProduct reads (per-100g ones, plus the plain

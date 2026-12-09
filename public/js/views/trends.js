@@ -113,7 +113,6 @@ function goToTargetWeight() {
   setTimeout(tryFocus, 100);
 }
 
-// The Monday (YYYY-MM-DD) of the week containing the given date.
 // Q9: a tiny trend line (SVG polyline, no chart library) for chest / arm.
 // Points are spaced evenly by measurement, not by date: it shows the direction,
 // the numbers beside it carry the detail. One point = a flat dash.
@@ -128,6 +127,7 @@ function sizeSpark(values, w = 80, h = 18) {
       stroke="${ink('#ffd166')}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
+// The Monday (YYYY-MM-DD) of the week containing the given date.
 function mondayOf(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // getDay: Sun=0 → shift so Mon=0
