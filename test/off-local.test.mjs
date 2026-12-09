@@ -104,5 +104,6 @@ test('brand tags from the new search read as plain names', () => {
   assert.strictEqual(offLocal.brandText(['xx:isey', 'xx:pams-finest']), 'Isey, Pams Finest');
   assert.strictEqual(offLocal.brandText('Anchor'), 'Anchor');
   assert.strictEqual(offLocal.brandText([]), null);
+  assert.strictEqual(offLocal.brandText(["xx:whittaker's"]), "Whittaker's");
   assert.strictEqual(offLocal.compact({ ...product(1), brands: ['xx:isey'] }).brands, 'Isey');
 });

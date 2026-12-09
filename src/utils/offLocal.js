@@ -47,7 +47,8 @@ const FIELDS = 'code,product_name,product_name_en,brands,serving_size,nutrition_
 function brandText(b) {
   if (!Array.isArray(b)) return b || null;
   const names = b.map(t => String(t).replace(/^[a-z]{2}:/, '').replace(/-/g, ' ')
-    .replace(/\b\w/g, c => c.toUpperCase())).filter(Boolean);
+    // capitalise each word, but not after an apostrophe ("Whittaker's", not "Whittaker'S")
+    .replace(/(^|\s)\w/g, c => c.toUpperCase())).filter(Boolean);
   return names.length ? names.join(', ') : null;
 }
 
