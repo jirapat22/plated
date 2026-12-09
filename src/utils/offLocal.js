@@ -107,13 +107,15 @@ async function refresh({ dir, fetchImpl = fetch, wait = sleep, now = () => new D
     if (page > 1) await wait(PAGE_GAP_MS);
     const url = `${SEARCH_URL}?countries_tags_en=new-zealand&fields=${FIELDS}&page_size=${PAGE_SIZE}&page=${page}`;
     let data = null;
-    for (let attempt = 1; attempt <= 3 && !data; attempt++) {
+    // OFF's search answers 503 when it's busy (seen on the first live run, page 6 of 17):
+    // up to 5 tries per page, waiting longer each time (7s, 14s, 21s, 28s).
+    for (let attempt = 1; attempt <= 5 && !data; attempt++) {
       try {
         const resp = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(60000) });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         data = await resp.json();
       } catch (err) {
-        if (attempt === 3) throw new Error(`page ${page}: ${err.message}`);
+        if (attempt === 5) throw new Error(`page ${page}: ${err.message}`);
         await wait(PAGE_GAP_MS * attempt);
       }
     }
@@ -141,19 +143,23 @@ function isStale(dir, nowMs = Date.now()) {
 // The weekly job: checks twice a day, refreshes when the copy is a week old.
 // Started from server.js in production only (tests never hit the network).
 function startWeekly({ dir, firstDelayMs = 2 * 60e3 } = {}) {
+  // A failed refresh tries again in an hour (not at the next 12-hour check),
+  // so one busy moment at OFF doesn't leave scans without the copy for half a day.
   let running = false;
+  let retryAt = 0;
   const tick = async () => {
-    if (running || !isStale(dir)) return;
+    if (running || Date.now() < retryAt || !isStale(dir)) return;
     running = true;
     try {
       const n = await refresh({ dir });
       console.log(`[off-local] NZ Open Food Facts copy refreshed: ${n} products`);
     } catch (err) {
-      console.warn(`[off-local] refresh failed (scans still use the live API): ${err.message}`);
+      retryAt = Date.now() + 3600e3;
+      console.warn(`[off-local] refresh failed (scans still use the live API, retry in 1h): ${err.message}`);
     } finally { running = false; }
   };
   setTimeout(tick, firstDelayMs).unref();
-  setInterval(tick, 12 * 3600e3).unref();
+  setInterval(tick, 15 * 60e3).unref();       // cheap: just a file-age check unless a refresh is due
 }
 
 module.exports = { lookup, refresh, compact, isStale, info, startWeekly, filePath, FILE_NAME };
