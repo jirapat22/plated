@@ -439,3 +439,25 @@ test('the Orbit feed still may be read cross-origin', async () => {
   assert.strictEqual(r.headers.get('access-control-allow-origin'), 'https://orbit.example');
   assert.ok([401, 503].includes(r.status), `unkeyed Orbit answered ${r.status}`);
 });
+
+// Q4 (09/12/2026): a scan is answered from the local NZ copy of Open Food
+// Facts (off-nz.json in DATA_DIR) without asking the live site, and lands in
+// the foods table so the next scan is a plain local hit.
+test('a barcode in the local NZ Open Food Facts copy is answered without the live API', async () => {
+  const code = '9400000123457';
+  fs.writeFileSync(path.join(dataDir, 'off-nz.json'), JSON.stringify({
+    updated: new Date().toISOString(), count: 1, products: { [code]: {
+      code, product_name: 'Test Peanut Butter', brands: 'Pics', serving_size: '20 g',
+      nutriments: { 'energy-kcal_100g': 620, proteins_100g: 28, carbohydrates_100g: 12, fat_100g: 50, fiber_100g: 8 },
+    } },
+  }));
+  const r = await api('GET', `/api/foods/barcode/${code}`);
+  assert.strictEqual(r.status, 200);
+  const body = await r.json();
+  assert.strictEqual(body.source, 'off-local');
+  assert.strictEqual(body.food.name, 'Test Peanut Butter');
+  assert.strictEqual(body.food.calories_per_100g, 620);
+  assert.strictEqual(body.food.serving_size_g, 20);
+  const again = await (await api('GET', `/api/foods/barcode/${code}`)).json();
+  assert.strictEqual(again.source, 'local');
+});

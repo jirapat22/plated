@@ -1,6 +1,7 @@
 const express = require('express');
 const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
+const offLocal = require('../utils/offLocal');
 
 const router = express.Router();
 const OFF_BASE = 'https://world.openfoodfacts.org';
@@ -386,10 +387,17 @@ router.get('/barcode/:barcode', async (req, res) => {
     `).get({ b1: barcode, b2: ean13, pid: req.profileId });
     if (local) return res.json({ food: local, source: 'local' });
 
-    // Open Food Facts — try each candidate until one returns a product
+    // Our local NZ copy of Open Food Facts (src/utils/offLocal.js, refreshed
+    // weekly): answers instantly and works when their site is slow or down.
+    // Only when it doesn't have the product do we ask the live API.
     let productData = null;
     let usedCode = barcode;
-    for (const code of candidates) {
+    let from = 'openfoodfacts';
+    const hit = offLocal.lookup(candidates);
+    if (hit) { productData = hit.product; usedCode = hit.code; from = 'off-local'; }
+
+    // Open Food Facts (live) — try each candidate until one returns a product
+    for (const code of (productData ? [] : candidates)) {
       const resp = await fetch(
         `${OFF_BASE}/api/v2/product/${code}.json`,
         { signal: AbortSignal.timeout(8000) }
@@ -416,7 +424,7 @@ router.get('/barcode/:barcode', async (req, res) => {
     if (unusable) return res.status(422).json({ error: `${unusable} — add it by hand from the label` });
     mapped.created_by_profile = req.profileId;   // whoever first scanned it
     const food = upsertFood(db, mapped);
-    res.json({ food, source: 'openfoodfacts' });
+    res.json({ food, source: from });
   } catch (err) {
     if (err.name === 'TimeoutError' || err.code === 'UND_ERR_CONNECT_TIMEOUT') {
       return res.status(503).json({ error: 'Open Food Facts unreachable' });

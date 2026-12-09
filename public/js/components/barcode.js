@@ -77,6 +77,10 @@ export async function openBarcodeScanner(onScan) {
           <button class="btn btn-primary" id="scan-photo" style="width:100%">📷 Trouble scanning? Take a photo</button>
           <button class="btn btn-secondary" id="scan-manual" style="width:100%">Enter barcode number manually</button>
         </div>
+        <!-- Q4: scans are answered from Open Food Facts (a weekly NZ copy, then their live site); ODbL asks for credit -->
+        <div style="text-align:center;margin-top:10px;font-size:12px;color:var(--text-muted)">
+          Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a> (ODbL)
+        </div>
         <input type="file" id="scan-file-input" accept="image/*" capture="environment" style="display:none" />
       </div>
     `;

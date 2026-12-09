@@ -221,6 +221,12 @@ function start() {
     }
   })();
 
+  // Weekly NZ copy of Open Food Facts for instant barcode scans (production
+  // only: tests and local runs never download it; scans fall back to the live API).
+  if (process.env.NODE_ENV === 'production' && process.env.OFF_LOCAL !== '0') {
+    require('./src/utils/offLocal').startWeekly({ dir: dataDir });
+  }
+
   const server = app.listen(PORT, () => {
     console.log(`Plated running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     console.log(`Data dir: ${dataDir}`);
