@@ -24,7 +24,8 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 60;                         // safety stop (60k products) if the count ever looks wrong
 const PAGE_GAP_MS = 7000;                     // OFF allows ~10 search calls a minute: stay under it
 const REFRESH_EVERY_MS = 7 * 24 * 3600e3;     // weekly
-const MIN_PRODUCTS = 1000;                    // a "refresh" with fewer than this is treated as broken: keep the old file
+const MIN_PRODUCTS = 1000;
+const PARTIAL_REFRESH_MS = 24 * 3600e3;          // a partial copy is retried daily                    // a "refresh" with fewer than this is treated as broken: keep the old file
 const USER_AGENT = 'Plated/1.0 (personal nutrition app)';
 
 // Only the nutriment keys mapOFFProduct reads (per-100g ones, plus the plain
@@ -98,27 +99,41 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Download every NZ product page by page and write the file in one go
 // (to a temp file, then rename, so a scan never reads half a file).
-// fetchImpl / wait are swappable for tests. Returns the number saved,
+// fetchImpl / wait are swappable for tests. Returns { count, complete },
 // or throws (the old file is kept untouched).
+//
+// Partial copies (seen on the first live runs, 09/12/2026): OFF's search
+// stops answering deep pages (503 / 401 from about 10,000 results in, the
+// usual search-engine "max result window"), so all 16,490 NZ products can't
+// be paged through. Results come most-scanned first, so the first ~10,000 are
+// the ones a scan is most likely to need. If a page fails after at least
+// MIN_PRODUCTS came back, that partial copy is saved (complete: false) and
+// tried again after a day instead of a week. The rest still come from the
+// live API at scan time, as before.
+// ponytail: complete coverage needs the full dump (HF parquet / JSONL) or a
+// query split into slices under 10k each; "unknown" nutrition grade alone is
+// 12,049 NZ products, so the obvious split doesn't fit.
 async function refresh({ dir, fetchImpl = fetch, wait = sleep, now = () => new Date() } = {}) {
   const products = {};
   let pages = 1;
-  for (let page = 1; page <= Math.min(pages, MAX_PAGES); page++) {
+  let failed = null;
+  for (let page = 1; page <= Math.min(pages, MAX_PAGES) && !failed; page++) {
     if (page > 1) await wait(PAGE_GAP_MS);
     const url = `${SEARCH_URL}?countries_tags_en=new-zealand&fields=${FIELDS}&page_size=${PAGE_SIZE}&page=${page}`;
     let data = null;
-    // OFF's search answers 503 when it's busy (seen on the first live run, page 6 of 17):
-    // up to 5 tries per page, waiting longer each time (7s, 14s, 21s, 28s).
+    // OFF's search answers 503 when it's busy: up to 5 tries per page,
+    // waiting longer each time (7s, 14s, 21s, 28s).
     for (let attempt = 1; attempt <= 5 && !data; attempt++) {
       try {
         const resp = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(60000) });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         data = await resp.json();
       } catch (err) {
-        if (attempt === 5) throw new Error(`page ${page}: ${err.message}`);
+        if (attempt === 5) { failed = `page ${page}: ${err.message}`; break; }
         await wait(PAGE_GAP_MS * attempt);
       }
     }
+    if (!data) break;
     if (page === 1) pages = Math.ceil((Number(data.count) || 0) / PAGE_SIZE) || 1;
     for (const p of data.products || []) {
       const c = compact(p);
@@ -126,36 +141,51 @@ async function refresh({ dir, fetchImpl = fetch, wait = sleep, now = () => new D
     }
   }
   const count = Object.keys(products).length;
-  if (count < MIN_PRODUCTS) throw new Error(`only ${count} products came back, keeping the old copy`);
+  if (count < MIN_PRODUCTS) {
+    throw new Error(failed ? `${failed} (only ${count} products by then, keeping the old copy)`
+                           : `only ${count} products came back, keeping the old copy`);
+  }
+  const complete = !failed;
   const file = filePath(dir);
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ updated: now().toISOString(), count, source: 'Open Food Facts (ODbL)', products }));
+  // `complete` sits near the start of the file so isStale can read it from the first bytes
+  fs.writeFileSync(tmp, JSON.stringify({ complete, updated: now().toISOString(), count,
+                                         source: 'Open Food Facts (ODbL)', note: failed || undefined, products }));
   fs.renameSync(tmp, file);
-  return count;
+  return { count, complete, failed };
 }
 
-// Is the copy missing or older than a week?
+// Is the copy missing, a partial one older than a day, or a full one older than a week?
 function isStale(dir, nowMs = Date.now()) {
-  try { return nowMs - fs.statSync(filePath(dir)).mtimeMs > REFRESH_EVERY_MS; }
-  catch { return true; }
+  const file = filePath(dir);
+  try {
+    const age = nowMs - fs.statSync(file).mtimeMs;
+    const fd = fs.openSync(file, 'r');
+    const head = Buffer.alloc(40);
+    fs.readSync(fd, head, 0, 40, 0);
+    fs.closeSync(fd);
+    const partial = head.toString('utf8').startsWith('{"complete":false');
+    return age > (partial ? PARTIAL_REFRESH_MS : REFRESH_EVERY_MS);
+  } catch { return true; }
 }
 
 // The weekly job: checks twice a day, refreshes when the copy is a week old.
 // Started from server.js in production only (tests never hit the network).
 function startWeekly({ dir, firstDelayMs = 2 * 60e3 } = {}) {
-  // A failed refresh tries again in an hour (not at the next 12-hour check),
-  // so one busy moment at OFF doesn't leave scans without the copy for half a day.
+  // A failed refresh (nothing saved) waits 6 hours before trying again: OFF
+  // rate-limits, and hammering it hourly only makes that worse.
   let running = false;
   let retryAt = 0;
   const tick = async () => {
     if (running || Date.now() < retryAt || !isStale(dir)) return;
     running = true;
     try {
-      const n = await refresh({ dir });
-      console.log(`[off-local] NZ Open Food Facts copy refreshed: ${n} products`);
+      const r = await refresh({ dir });
+      console.log(`[off-local] NZ Open Food Facts copy refreshed: ${r.count} products` +
+                  (r.complete ? '' : ` (partial, ${r.failed}; tries again tomorrow)`));
     } catch (err) {
-      retryAt = Date.now() + 3600e3;
-      console.warn(`[off-local] refresh failed (scans still use the live API, retry in 1h): ${err.message}`);
+      retryAt = Date.now() + 6 * 3600e3;
+      console.warn(`[off-local] refresh failed (scans still use the live API, retry in 6h): ${err.message}`);
     } finally { running = false; }
   };
   setTimeout(tick, firstDelayMs).unref();
