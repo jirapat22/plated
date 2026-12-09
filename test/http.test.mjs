@@ -480,3 +480,16 @@ test('chest and arm ride along with the waist, and a later waist keeps them', as
   assert.strictEqual(r.status, 400);
   assert.match((await r.json()).error, /Arm/);
 });
+
+// Re-audit 10/12/2026: a junk date was filed on TODAY (wrong day), and a negative
+// ?limit meant "no limit" in SQLite. weight.js already guarded both.
+test('measurements: a bad date is refused, a negative limit still caps', async () => {
+  let r = await api('POST', '/api/measurements', { waist_cm: 85, date: '2026-12-9' });
+  assert.strictEqual(r.status, 400, 'a junk date was saved (on today)');
+  r = await api('POST', '/api/measurements', { waist_cm: 85, date: '2026-11-03' });
+  assert.strictEqual(r.status, 201);
+  r = await api('POST', '/api/measurements', { waist_cm: 85.5, date: '2026-11-04' });
+  assert.strictEqual(r.status, 201);
+  const rows = await (await api('GET', '/api/measurements?limit=-1')).json();
+  assert.strictEqual(rows.length, 1, 'limit=-1 returned every row');
+});

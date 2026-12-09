@@ -29,7 +29,8 @@ function size(body, key) {
 // GET /api/measurements?limit=90 — newest first
 router.get('/', (req, res) => {
   try {
-    const limit = Math.min(parseInt(req.query.limit) || 180, 5000);
+    // Math.max(...,1): SQLite reads a negative LIMIT as "no limit" (same fix as weight.js).
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 180, 1), 5000);
     res.json(getDb().prepare(
       'SELECT date, waist_cm, chest_cm, arm_cm FROM measurements WHERE profile_id = $pid ORDER BY date DESC LIMIT $limit'
     ).all({ pid: req.profileId, limit }));
@@ -52,8 +53,14 @@ router.post('/', (req, res) => {
     if (Object.values(vals).every(v => v === undefined)) {
       return res.status(400).json({ error: 'Waist must be between 40 and 200 cm' });
     }
+    // A date that was SENT but isn't real is an error, not "today": quietly filing
+    // it on today would put the reading on the wrong day (weight.js does the same).
+    const sent = req.body?.date;
+    if (sent != null && sent !== '' && !isRealDate(sent)) {
+      return res.status(400).json({ error: 'Not a real date, use YYYY-MM-DD' });
+    }
     const db = getDb();
-    const date = isRealDate(req.body?.date || '') ? req.body.date : todayLocal(tzFor(db, req.profileId));
+    const date = sent ? sent : todayLocal(tzFor(db, req.profileId));
     const had = db.prepare('SELECT waist_cm FROM measurements WHERE profile_id = $pid AND date = $d')
       .get({ pid: req.profileId, d: date });
     if (!had && vals.waist_cm === undefined) {
