@@ -5,7 +5,7 @@
 // so a scan in the supermarket could hang for 8 seconds and then fail.
 //
 // What: once a week the app downloads ONLY the products sold in New Zealand
-// (about 16,500 of them, via OFF's search API, ~17 pages) and keeps the few
+// (about 16,500 of them, via OFF's search service, ~20 pages) and keeps the few
 // fields a scan needs in one small JSON file next to the database:
 //   /data/off-nz.json  →  { updated, count, products: { "<barcode>": {...} } }
 // A scan then looks: our foods table → this file → the live OFF API (as before).
@@ -19,10 +19,19 @@ const fs = require('fs');
 const path = require('path');
 
 const FILE_NAME = 'off-nz.json';
-const SEARCH_URL = 'https://world.openfoodfacts.org/api/v2/search';
+// search.openfoodfacts.org ("search-a-licious"), NOT world.openfoodfacts.org/api/v2/search:
+// since ~09/12/2026 the old search answers anonymous callers with a 503 "Page accessible
+// to users with an Open Food Facts account" page, so every refresh failed on page 1
+// and the copy was never written (found 10/12/2026: /data/off-nz.json didn't exist).
+const SEARCH_URL = 'https://search.openfoodfacts.org/search';
+const NZ_QUERY = 'countries:"en:new-zealand"';
 const PAGE_SIZE = 1000;
-const MAX_PAGES = 60;                         // safety stop (60k products) if the count ever looks wrong
-const PAGE_GAP_MS = 7000;                     // OFF allows ~10 search calls a minute: stay under it
+// The search engine only pages through the first 10,000 hits of a query (its
+// "max result window"), and NZ has ~16,500. So the query is cut into slices by
+// last-modified time, each small enough to page through completely.
+const SLICE_MAX = 9000;
+const MAX_CALLS = 120;                        // safety stop if the counts ever look wrong
+const PAGE_GAP_MS = 3000;                     // be polite: one call every 3 s
 const REFRESH_EVERY_MS = 7 * 24 * 3600e3;     // weekly
 const MIN_PRODUCTS = 1000;                    // a "refresh" with fewer than this is treated as broken: keep the old file
 const PARTIAL_REFRESH_MS = 24 * 3600e3;       // a partial copy is retried daily
@@ -32,6 +41,15 @@ const USER_AGENT = 'Plated/1.0 (personal nutrition app)';
 // ones it may use when the product says its basis is 100 g).
 const NUTRI_KEYS = ['energy-kcal', 'proteins', 'carbohydrates', 'fat', 'fiber'];
 const FIELDS = 'code,product_name,product_name_en,brands,serving_size,nutrition_data_per,nutriments';
+
+// The new search returns brands as taxonomy tags (["xx:isey", "xx:pams-finest"]);
+// turn them back into the plain "Isey, Pams Finest" a scan shows.
+function brandText(b) {
+  if (!Array.isArray(b)) return b || null;
+  const names = b.map(t => String(t).replace(/^[a-z]{2}:/, '').replace(/-/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())).filter(Boolean);
+  return names.length ? names.join(', ') : null;
+}
 
 function filePath(dir = process.env.DATA_DIR || './data') {
   return path.join(dir, FILE_NAME);
@@ -49,9 +67,11 @@ function compact(p) {
     if (n[k] != null) nutriments[k] = n[k];
   }
   const out = { code, nutriments };
-  for (const k of ['product_name', 'product_name_en', 'brands', 'serving_size', 'nutrition_data_per']) {
+  for (const k of ['product_name', 'product_name_en', 'serving_size', 'nutrition_data_per']) {
     if (p[k]) out[k] = p[k];
   }
+  const brands = brandText(p.brands);
+  if (brands) out.brands = brands;
   return out;
 }
 
@@ -97,49 +117,63 @@ function info(dir) {
 // ── Refreshing ───────────────────────────────────────────────────
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Download every NZ product page by page and write the file in one go
-// (to a temp file, then rename, so a scan never reads half a file).
-// fetchImpl / wait are swappable for tests. Returns { count, complete },
+// Download every NZ product slice by slice, page by page, and write the file
+// in one go (to a temp file, then rename, so a scan never reads half a file).
+// fetchImpl / wait are swappable for tests. Returns { count, complete, failed },
 // or throws (the old file is kept untouched).
 //
-// Partial copies (seen on the first live runs, 09/12/2026): OFF's search
-// stops answering deep pages (503 / 401 from about 10,000 results in, the
-// usual search-engine "max result window"), so all 16,490 NZ products can't
-// be paged through. Results come most-scanned first, so the first ~10,000 are
-// the ones a scan is most likely to need. If a page fails after at least
-// MIN_PRODUCTS came back, that partial copy is saved (complete: false) and
-// tried again after a day instead of a week. The rest still come from the
-// live API at scan time, as before.
-// ponytail: complete coverage needs the full dump (HF parquet / JSONL) or a
-// query split into slices under 10k each; "unknown" nutrition grade alone is
-// 12,049 NZ products, so the obvious split doesn't fit.
+// Slicing: start with "all time"; if a slice has more than SLICE_MAX products
+// (or the engine won't say exactly how many), cut its time range in half and
+// try each half. Analogy: a librarian who will only hand over 10,000 cards at a
+// time, so we ask for "cards filed before 2023", then "2023 to mid 2024", ...
+// If something fails after at least MIN_PRODUCTS came back, that partial copy
+// is saved (complete: false) and tried again after a day instead of a week.
 async function refresh({ dir, fetchImpl = fetch, wait = sleep, now = () => new Date() } = {}) {
   const products = {};
-  let pages = 1;
   let failed = null;
-  for (let page = 1; page <= Math.min(pages, MAX_PAGES) && !failed; page++) {
-    if (page > 1) await wait(PAGE_GAP_MS);
-    const url = `${SEARCH_URL}?countries_tags_en=new-zealand&fields=${FIELDS}&page_size=${PAGE_SIZE}&page=${page}`;
-    let data = null;
-    // OFF's search answers 503 when it's busy: up to 5 tries per page,
-    // waiting longer each time (7s, 14s, 21s, 28s).
-    for (let attempt = 1; attempt <= 5 && !data; attempt++) {
+  let calls = 0;
+
+  // One search call, with OFF's occasional busy answers retried (3 s, 6 s, 9 s, 12 s).
+  const get = async (lo, hi, page) => {
+    const q = `${NZ_QUERY} AND last_modified_t:[${lo} TO ${hi}]`;
+    const url = `${SEARCH_URL}?q=${encodeURIComponent(q)}&fields=${FIELDS}&page_size=${PAGE_SIZE}&page=${page}`;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      if (calls++ > 0) await wait(PAGE_GAP_MS * attempt);
+      if (calls > MAX_CALLS) throw new Error('too many search calls (counts look wrong)');
       try {
         const resp = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(60000) });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        data = await resp.json();
+        return await resp.json();
       } catch (err) {
-        if (attempt === 5) { failed = `page ${page}: ${err.message}`; break; }
-        await wait(PAGE_GAP_MS * attempt);
+        if (attempt === 5) throw new Error(`slice ${lo}-${hi} page ${page}: ${err.message}`);
       }
     }
-    if (!data) break;
-    if (page === 1) pages = Math.ceil((Number(data.count) || 0) / PAGE_SIZE) || 1;
-    for (const p of data.products || []) {
-      const c = compact(p);
-      if (c) products[c.code] = c;
+  };
+
+  // last_modified_t is in seconds; +1 day covers clock skew. Ranges are inclusive,
+  // so halves are [lo, mid] and [mid + 1, hi].
+  const slices = [[0, Math.floor(now().getTime() / 1000) + 86400]];
+  try {
+    while (slices.length) {
+      const [lo, hi] = slices.shift();
+      const first = await get(lo, hi, 1);
+      const total = Number(first.count) || 0;
+      if ((total > SLICE_MAX || first.is_count_exact === false) && hi > lo) {
+        const mid = Math.floor((lo + hi) / 2);
+        slices.unshift([lo, mid], [mid + 1, hi]);
+        continue;
+      }
+      const pages = Math.ceil(Math.min(total, SLICE_MAX) / PAGE_SIZE) || 1;
+      for (let page = 1; page <= pages; page++) {
+        const data = page === 1 ? first : await get(lo, hi, page);
+        for (const p of data.hits || data.products || []) {
+          const c = compact(p);
+          if (c) products[c.code] = c;
+        }
+      }
     }
-  }
+  } catch (err) { failed = err.message; }
+
   const count = Object.keys(products).length;
   if (count < MIN_PRODUCTS) {
     throw new Error(failed ? `${failed} (only ${count} products by then, keeping the old copy)`
@@ -192,4 +226,4 @@ function startWeekly({ dir, firstDelayMs = 2 * 60e3 } = {}) {
   setInterval(tick, 15 * 60e3).unref();       // cheap: just a file-age check unless a refresh is due
 }
 
-module.exports = { lookup, refresh, compact, isStale, info, startWeekly, filePath, FILE_NAME };
+module.exports = { lookup, refresh, compact, brandText, isStale, info, startWeekly, filePath, FILE_NAME };
