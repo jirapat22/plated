@@ -5,6 +5,7 @@ const offLocal = require('../utils/offLocal');
 
 const router = express.Router();
 const OFF_BASE = 'https://world.openfoodfacts.org';
+const REMOTE_SEARCH_URL = 'https://search.openfoodfacts.org/search';
 
 // Foods are shared across profiles; favourites + use-count are per profile and
 // live in profile_food_stats. Select the shared columns explicitly so we can
@@ -249,8 +250,11 @@ router.get('/search/remote', async (req, res) => {
     const { q = '' } = req.query;
     if (q.trim().length < 2) return res.json([]);
 
-    // lc=en limits to English-labelled products
-    const url = `${OFF_BASE}/cgi/search.pl?search_terms=${encodeURIComponent(q.trim())}&json=1&page_size=24&lc=en&fields=product_name,brands,nutriments,serving_size,code,countries_tags,nutrition_data_per`;
+    // search.openfoodfacts.org, not ${OFF_BASE}/cgi/search.pl: since ~12/2026 the
+    // old text search answers anonymous callers with a 503 "accessible to users
+    // with an Open Food Facts account" page, so this route ALWAYS said "busy"
+    // (found 10/12/2026). langs=en limits to English-labelled products.
+    const url = `${REMOTE_SEARCH_URL}?q=${encodeURIComponent(q.trim())}&langs=en&page_size=24&fields=product_name,brands,nutriments,serving_size,code,nutrition_data_per`;
     const resp = await fetch(url, { signal: AbortSignal.timeout(8000) });
     // "Busy" is not "not there", and this route used to report them the same.
     //
@@ -267,20 +271,7 @@ router.get('/search/remote', async (req, res) => {
     }
     const data = await resp.json();
 
-    // Only Latin characters (no Cyrillic, Chinese, Arabic, etc.)
-    const latinOnly = /^[\u0000-ɏ\s\d.,()&'"\-\/]+$/;
-
-    const mapped = (data.products || [])
-      .filter(p => p.product_name && latinOnly.test(p.product_name))  // skip non-Latin names
-      .map(p => mapOFFProduct(p))
-      // Same gate the scan uses. Offering a row whose numbers are unusable only
-      // moves the failure later: picking it POSTs to /api/foods, which runs
-      // badNutrition and refuses with a validation error mid-log. Filtering
-      // here means the list only ever contains things that can be logged.
-      .filter(f => !offUnusable(f))
-      .slice(0, 10);
-
-    res.json(mapped);
+    res.json(mapRemoteHits(data));
   } catch (err) {
     // Same reasoning as the !resp.ok branch: say it failed rather than
     // answering "nothing found".
@@ -292,6 +283,23 @@ router.get('/search/remote', async (req, res) => {
     });
   }
 });
+
+// Turn a search.openfoodfacts.org answer into at most 10 loggable foods.
+// Pure (no network), so it can be tested; the route above does the fetching.
+function mapRemoteHits(data) {
+  // Only Latin characters (no Cyrillic, Chinese, Arabic, etc.)
+  const latinOnly = /^[\u0000-ɏ\s\d.,()&'"\-\/]+$/;
+  return ((data && (data.hits || data.products)) || [])
+    .filter(p => typeof p.product_name === 'string' && latinOnly.test(p.product_name))  // skip non-Latin names
+    // brands come back as tags (["xx:anchor"]): make them plain "Anchor"
+    .map(p => mapOFFProduct({ ...p, brands: offLocal.brandText(p.brands) }))
+    // Same gate the scan uses. Offering a row whose numbers are unusable only
+    // moves the failure later: picking it POSTs to /api/foods, which runs
+    // badNutrition and refuses with a validation error mid-log. Filtering
+    // here means the list only ever contains things that can be logged.
+    .filter(f => !offUnusable(f))
+    .slice(0, 10);
+}
 
 // Recent foods — sorted by frequency so regulars surface above one-off entries
 router.get('/recent', (req, res) => {
@@ -614,3 +622,4 @@ module.exports = router;
 // has to exercise THESE, not a hand-copied reimplementation that can drift.
 module.exports.mapOFFProduct = mapOFFProduct;
 module.exports.offUnusable   = offUnusable;
+module.exports.mapRemoteHits = mapRemoteHits;

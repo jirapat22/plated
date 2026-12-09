@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require_ = createRequire(import.meta.url);
 const foods = require_('../src/routes/foods.js');
 
-const { mapOFFProduct, offUnusable } = foods;
+const { mapOFFProduct, offUnusable, mapRemoteHits } = foods;
 
 // The expensive one. `energy-kcal_100g` is per 100 g; the unsuffixed
 // `energy-kcal` is per whatever basis the contributor used, and
@@ -71,4 +71,22 @@ test('impossible nutrition is refused rather than stored', () => {
     const m = mapOFFProduct({ product_name: label, code: '9400000000004', nutrition_data_per: '100g', nutriments });
     assert.ok(offUnusable(m), `${label} was accepted into the foods table`);
   }
+});
+
+// 10/12/2026: the name search moved to search.openfoodfacts.org (the old
+// cgi/search.pl now needs an OFF account). Its answer is { hits: [...] } and
+// brands are tags; this is the shape it really returned for "anchor milk".
+test('a search.openfoodfacts.org answer maps to loggable foods with plain brand names', () => {
+  const data = { count: 3, hits: [
+    { code: '9415007000016', product_name: 'Anchor Blue Milk', brands: ['xx:anchor'], serving_size: '250 ml',
+      nutrition_data_per: '100g', nutriments: { 'energy-kcal_100g': 66, proteins_100g: 3.4, carbohydrates_100g: 4.9, fat_100g: 3.6 } },
+    { code: '9415007000023', product_name: 'Молоко', brands: ['xx:x'], nutriments: { 'energy-kcal_100g': 60 } },
+    { code: '9415007000030', product_name: 'No numbers', nutriments: {} },
+  ] };
+  const out = mapRemoteHits(data);
+  assert.strictEqual(out.length, 1);
+  assert.strictEqual(out[0].name, 'Anchor Blue Milk');
+  assert.strictEqual(out[0].brand, 'Anchor');
+  assert.strictEqual(out[0].calories_per_100g, 66);
+  assert.deepStrictEqual(mapRemoteHits({}), []);
 });
