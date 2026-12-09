@@ -315,6 +315,14 @@ function migrateSchema(db) {
   if (!tableHasColumn(db, 'foods', 'created_by_profile')) {
     db.exec('ALTER TABLE foods ADD COLUMN created_by_profile INTEGER');
   }
+  // Q9 (Pat 09/12/2026): optional chest and arm next to the waist. Added
+  // columns only (nullable), so every existing waist row stays exactly as it was.
+  if (!tableHasColumn(db, 'measurements', 'chest_cm')) {
+    db.exec('ALTER TABLE measurements ADD COLUMN chest_cm REAL');
+  }
+  if (!tableHasColumn(db, 'measurements', 'arm_cm')) {
+    db.exec('ALTER TABLE measurements ADD COLUMN arm_cm REAL');
+  }
   if (!tableHasColumn(db, 'foods', 'hidden')) {
     db.exec('ALTER TABLE foods ADD COLUMN hidden INTEGER DEFAULT 0');
   }

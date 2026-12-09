@@ -56,7 +56,7 @@ function buildExportPayload(db, pid) {
     // Waist history. Never captured, so restoring onto a new device or a fresh
     // DB lost the whole series — and it is the one measurement that keeps
     // meaning something when the scale is arguing with you.
-    measurements:  db.prepare('SELECT date, waist_cm, logged_at FROM measurements WHERE profile_id = $pid ORDER BY date').all({ pid }),
+    measurements:  db.prepare('SELECT date, waist_cm, chest_cm, arm_cm, logged_at FROM measurements WHERE profile_id = $pid ORDER BY date').all({ pid }),
     // The "I ate light, this day is fine" confirmations. THE dangerous gap:
     // "Clear all logged data" deletes these and the export did not carry them,
     // so export -> clear -> import silently un-confirmed every day. Those days

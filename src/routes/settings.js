@@ -416,15 +416,18 @@ router.post('/import', express.json({ limit: '10mb' }), (req, res) => {
 
       if (measurements) {
         db.prepare('DELETE FROM measurements WHERE profile_id = $pid').run({ pid });
-        const insM = db.prepare(`INSERT OR REPLACE INTO measurements (profile_id, date, waist_cm, logged_at)
-          VALUES ($pid, $d, $w, COALESCE($at, datetime('now')))`);
+        const insM = db.prepare(`INSERT OR REPLACE INTO measurements (profile_id, date, waist_cm, chest_cm, arm_cm, logged_at)
+          VALUES ($pid, $d, $w, $c, $a, COALESCE($at, datetime('now')))`);
+        // Chest / arm (Q9) are optional: a bad or missing one is dropped, the waist row still comes back
+        const opt = (v, lo, hi) => { const n = parseFloat(v); return n >= lo && n <= hi ? Math.round(n * 10) / 10 : null; };
         for (const m of measurements) {
           const w = parseFloat(m.waist_cm);
           // Same 40-200 cm band the POST route enforces — an import is no more
           // trusted than a form, and a 32 typed for inches would render a chart
           // nobody can read.
           if (!isRealDate(m.date) || !(w >= 40 && w <= 200)) { skipped++; continue; }
-          insM.run({ pid, d: m.date, w: Math.round(w * 10) / 10, at: m.logged_at ?? null });
+          insM.run({ pid, d: m.date, w: Math.round(w * 10) / 10, c: opt(m.chest_cm, 50, 200), a: opt(m.arm_cm, 15, 80),
+                     at: m.logged_at ?? null });
           measurementsImported++;
         }
       }

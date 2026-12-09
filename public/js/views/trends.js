@@ -114,6 +114,20 @@ function goToTargetWeight() {
 }
 
 // The Monday (YYYY-MM-DD) of the week containing the given date.
+// Q9: a tiny trend line (SVG polyline, no chart library) for chest / arm.
+// Points are spaced evenly by measurement, not by date: it shows the direction,
+// the numbers beside it carry the detail. One point = a flat dash.
+function sizeSpark(values, w = 80, h = 18) {
+  if (!values.length) return '';
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const span = hi - lo || 1;
+  const pts = values.length === 1 ? [[2, h / 2], [w - 2, h / 2]]
+    : values.map((v, i) => [2 + (i * (w - 4)) / (values.length - 1), h - 2 - ((v - lo) / span) * (h - 4)]);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" style="flex:none">
+    <polyline points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none"
+      stroke="${ink('#ffd166')}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 function mondayOf(dateStr) {
   const d = new Date(dateStr + 'T00:00:00');
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // getDay: Sun=0 → shift so Mon=0
@@ -546,6 +560,14 @@ export function renderTrends(container) {
       .filter(w => /^\d{4}-\d{2}-\d{2}$/.test(w.date) && Number.isFinite(Number(w.waist_cm)))
       .map(w => [w.date, Number(w.waist_cm)])
       .sort((a, b) => a[0].localeCompare(b[0]));
+    // Q9 (Pat 09/12/2026): optional chest + arm on the same rows. Each gets its
+    // own oldest-first series; a day with no chest just isn't in the chest one.
+    const sizeSeries = key => (waistRows || [])
+      .filter(w => /^\d{4}-\d{2}-\d{2}$/.test(w.date) && w[key] != null && Number.isFinite(Number(w[key])))
+      .map(w => [w.date, Number(w[key])])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    const extraSizes = [['Chest', sizeSeries('chest_cm')], ['Arm', sizeSeries('arm_cm')]].filter(([, xs]) => xs.length);
+    const sizeByDate = Object.fromEntries((waistRows || []).map(w => [w.date, w]));
     const waistLatest  = waistAll.length ? waistAll[waistAll.length - 1] : null;
     const waistEntries = waistAll.filter(([d]) => d >= cutoffISO);
     const waistChange  = waistEntries.length >= 2
@@ -1123,6 +1145,28 @@ export function renderTrends(container) {
             <input class="input" id="waist-date" type="date" max="${todayISO}" value="${todayISO}"
               style="flex:0 1 138px;height:38px;min-width:0;font-size:12px;color:var(--text-muted)"/>
           </div>
+          <!-- Q9: optional chest + arm, logged with the same Log button. Left
+               empty = not measured (never saved as 0). -->
+          <div style="display:flex;gap:6px;margin-top:6px">
+            ${[['chest', 'Chest', 'e.g. 98'], ['arm', 'Arm', 'e.g. 34']].map(([id, name, ph]) => `
+            <div style="position:relative;flex:1 1 0;min-width:0">
+              <input class="input" id="size-${id}" type="text" inputmode="decimal" placeholder="${name} (optional)" aria-label="${name} in cm, optional" title="${ph} cm"
+                style="width:100%;height:36px;padding-right:32px;font-size:13px;font-variant-numeric:tabular-nums"/>
+              <span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text-muted);pointer-events:none">cm</span>
+            </div>`).join('')}
+          </div>
+          ${extraSizes.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+            ${extraSizes.map(([name, xs]) => {
+              const last = xs[xs.length - 1][1];
+              const ch = xs.length >= 2 ? last - xs[0][1] : null;
+              return `<div style="display:flex;align-items:center;gap:8px;font-size:12px">
+                <span style="width:42px;color:var(--text-muted)">${name}</span>
+                <b class="num" style="width:58px">${last} cm</b>
+                ${sizeSpark(xs.map(([, v]) => v))}
+                ${ch != null ? `<span class="num" style="font-size:11px;color:var(--text-muted)">${ch > 0 ? '+' : ''}${ch.toFixed(1)} since ${xs[0][0].slice(8)}/${xs[0][0].slice(5, 7)}</span>` : ''}
+              </div>`;
+            }).join('')}
+          </div>` : ''}
           <!-- The measurements themselves. Weigh-ins have had a list you can
                scroll and correct since they existed; waist had an input and
                nothing else, so a number typed wrong was unreachable — no list
@@ -1316,9 +1360,18 @@ export function renderTrends(container) {
         showToast(cm > 0 && cm < 40 ? 'That looks like inches — this field is cm' : 'Enter a waist in cm', 'error');
         return;
       }
+      // Optional extras (Q9): only sent when typed, and checked like the waist
+      const extra = {};
+      for (const [id, key, lo, hi, name] of [['chest', 'chest_cm', 50, 200, 'Chest'], ['arm', 'arm_cm', 15, 80, 'Arm']]) {
+        const raw = document.getElementById(`size-${id}`)?.value.trim();
+        if (!raw) continue;
+        const v = parseFloat(raw);
+        if (!(v >= lo && v <= hi)) return showToast(`${name} should be ${lo}-${hi} cm (is that inches?)`, 'error');
+        extra[key] = v;
+      }
       try {
-        await api.post('/api/measurements', { waist_cm: cm, date: document.getElementById('waist-date').value || undefined });
-        showToast('Waist logged', 'success');
+        await api.post('/api/measurements', { waist_cm: cm, ...extra, date: document.getElementById('waist-date').value || undefined });
+        showToast(Object.keys(extra).length ? 'Measurements logged' : 'Waist logged', 'success');
         load();
       } catch (err) { showToast(err.message, 'error'); }
     });
@@ -1427,7 +1480,7 @@ export function renderTrends(container) {
         <div class="weight-entry" data-date="${date}" style="padding:9px 0">
           <div style="flex:1;min-width:0">
             <button class="ws-edit" data-date="${date}" data-cm="${cm}" style="padding:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums" title="Tap to edit">${cm} cm <span style="font-size:11px;color:var(--text-faint)">✎</span></button>
-            <div class="weight-date">${date}</div>
+            <div class="weight-date">${date}${sizeByDate[date]?.chest_cm != null ? ` · chest ${sizeByDate[date].chest_cm}` : ''}${sizeByDate[date]?.arm_cm != null ? ` · arm ${sizeByDate[date].arm_cm}` : ''}</div>
           </div>
           <button class="weight-del ws-del" data-date="${date}" data-cm="${cm}">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>

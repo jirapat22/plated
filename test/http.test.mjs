@@ -461,3 +461,22 @@ test('a barcode in the local NZ Open Food Facts copy is answered without the liv
   const again = await (await api('GET', `/api/foods/barcode/${code}`)).json();
   assert.strictEqual(again.source, 'local');
 });
+
+// Q9 (09/12/2026): chest and arm are optional extras next to the waist.
+test('chest and arm ride along with the waist, and a later waist keeps them', async () => {
+  const date = '2026-11-02';
+  let r = await api('POST', '/api/measurements', { arm_cm: 34, date });
+  assert.strictEqual(r.status, 400, 'a brand-new day with no waist was accepted');
+  r = await api('POST', '/api/measurements', { waist_cm: 86.5, chest_cm: 99, arm_cm: 34.25, date });
+  assert.strictEqual(r.status, 201);
+  assert.deepStrictEqual(await r.json(), { date, waist_cm: 86.5, chest_cm: 99, arm_cm: 34.3 });
+  r = await api('POST', '/api/measurements', { waist_cm: 86, date });          // re-measure the waist only
+  assert.strictEqual(r.status, 201);
+  const row = (await (await api('GET', '/api/measurements')).json()).find(m => m.date === date);
+  assert.deepStrictEqual(row, { date, waist_cm: 86, chest_cm: 99, arm_cm: 34.3 });
+  r = await api('POST', '/api/measurements', { arm_cm: 34, date });            // arm alone on a day that has a waist
+  assert.strictEqual(r.status, 201);
+  r = await api('POST', '/api/measurements', { waist_cm: 86, arm_cm: 13, date });   // inches into a cm box
+  assert.strictEqual(r.status, 400);
+  assert.match((await r.json()).error, /Arm/);
+});
