@@ -2467,3 +2467,34 @@ canvas { max-width: 100%; }
 .pull-ring.spin svg { animation: pull-spin .7s linear infinite; }
 @keyframes pull-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .pull-ring.spin svg { animation: none; } }
+
+/* ── Foods tab strip redesign (Pat 09/12: "on the phone it looks ugly and hard to click") ──
+   Was six loose outlined pills that broke into a ragged 3 + 3 with thin 32px targets.
+   Now ONE segmented panel (like iOS's segmented control): a single soft card holding the
+   six options, 3 across x 2 rows on a phone, all 6 in one row when there's room. Each
+   option is 40px tall (Apple's minimum comfortable tap size is ~44px) with no border of its
+   own, and the picked one is a filled accent block, so it's obvious which list you're on. */
+.foods-view #foods-tabs.tab-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px !important;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+}
+@media (min-width: 720px) {
+  .foods-view #foods-tabs.tab-grid { grid-template-columns: repeat(6, 1fr); }
+}
+.foods-view #foods-tabs .search-tab {
+  height: 40px;
+  padding: 0 6px;
+  font-size: 13px;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 4px);
+  background: transparent;
+}
+.foods-view #foods-tabs .search-tab.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 0;
+}

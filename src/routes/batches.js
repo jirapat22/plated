@@ -410,6 +410,21 @@ router.patch('/:id', (req, res) => {
         ing: ingredients, id: b.id,
       });
       const per = k => (totals[k] == null ? null : round1(totals[k] / cooked * 100));
+      // recalc_past (Pat 09/12): "I weigh the food out every time, normally the cook weight (the total) is
+      // wrong, so it should recalculate the past as well". Portions he logged were weighed right; only the
+      // pot's total was off, so every gram of it held a slightly different amount of food. Re-price each
+      // logged portion of THIS pot with the new per-100g numbers. Without the flag, old portions keep what
+      // they were logged with (the edit sheet's promise).
+      if (req.body.recalc_past === true && b.food_id) {
+        db.prepare(`UPDATE meal_entries SET calories = round(quantity_g * $cal / 100, 1),
+          protein = CASE WHEN $p IS NULL THEN NULL ELSE round(quantity_g * $p / 100, 1) END,
+          carbs = CASE WHEN $c IS NULL THEN NULL ELSE round(quantity_g * $c / 100, 1) END,
+          fat = CASE WHEN $f IS NULL THEN NULL ELSE round(quantity_g * $f / 100, 1) END,
+          fiber = CASE WHEN $fb IS NULL THEN NULL ELSE round(quantity_g * $fb / 100, 1) END
+          WHERE food_id = $fid`).run({
+          cal: per('calories'), p: per('protein'), c: per('carbs'), f: per('fat'), fb: per('fiber'), fid: b.food_id,
+        });
+      }
       if (b.food_id) {
         db.prepare(`UPDATE foods SET name = $n, calories_per_100g = $cal, protein_per_100g = $p,
           carbs_per_100g = $c, fat_per_100g = $f, fiber_per_100g = $fb WHERE id = $fid`).run({

@@ -417,7 +417,18 @@ function openAdjust(batch, onDone) {
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5">
           <strong style="color:var(--text)">${esc(batch.name)}</strong> — use this if a portion went in at the wrong weight, or some got eaten without logging.
         </div>
-        <label class="form-label">Grams left · up to ${max}</label>
+        <!-- Pat 09/12: he weighs every portion, so it's usually the pot's TOTAL that's off. Fixing it
+             here keeps what's eaten the same, moves "left" by the same amount, and re-prices past portions. -->
+        <label class="form-label">Total cooked weight was wrong?</label>
+        <div style="display:flex;gap:8px;align-items:center;margin:6px 0 6px">
+          <input class="input" id="a-total" type="text" inputmode="decimal" value="${max}" style="flex:1"/>
+          <span style="color:var(--text-muted)">g</span>
+          <button type="button" class="btn btn-secondary" id="a-total-save" style="flex-shrink:0;padding:0 14px">Fix total</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-faint);margin-bottom:16px;line-height:1.5">
+          Your logged portions stay the same weight; their calories are recalculated.
+        </div>
+        <label class="form-label">Or: grams left · up to ${max}</label>
         <div style="display:flex;gap:8px;align-items:center;margin:6px 0 10px">
           <input class="input" id="a-g" type="text" inputmode="decimal" value="${g0(batch.remaining_g)}" style="flex:1"/>
           <span style="color:var(--text-muted)">g</span>
@@ -431,6 +442,18 @@ function openAdjust(batch, onDone) {
       </div>`;
     const gi = document.getElementById('a-g');
     document.getElementById('a-close').addEventListener('click', hideSheet);
+    document.getElementById('a-total-save').addEventListener('click', async () => {
+      const total = parseFloat(document.getElementById('a-total').value);
+      if (!(total > 0)) return showToast('Enter the total in grams', 'error');
+      // What's been eaten stays the same, so "left" moves by exactly the change in the total
+      const left = Math.max(0, round1((batch.remaining_g ?? 0) + (total - batch.cooked_g)));
+      try {
+        const r = await api.patch(`/api/batches/${batch.id}`, { cooked_g: total, remaining_g: left, recalc_past: true });
+        hideSheet();
+        showToast(`Total ${g0(r.cooked_g)} g · ${g0(r.remaining_g)} g left · past portions updated`, 'success');
+        onDone?.();
+      } catch (err) { showToast(err.message, 'error'); }
+    });
     content.querySelectorAll('.a-quick').forEach(b =>
       b.addEventListener('click', () => { gi.value = b.dataset.g; }));
     document.getElementById('a-save').addEventListener('click', async () => {

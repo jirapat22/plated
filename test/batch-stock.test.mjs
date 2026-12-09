@@ -262,3 +262,25 @@ test('a caller-supplied negative remaining_g is still refused', async () => {
     assert.strictEqual(r.status, 400, `remaining_g: ${bad} was accepted`);
   }
 });
+
+// Pat 09/12: portions are weighed right, the pot's TOTAL is what's usually off. Fixing the total with
+// recalc_past re-prices the portions already logged; without the flag they keep their old numbers.
+test('fixing the total cooked weight can re-price past portions', async () => {
+  // 1000 g of food at 100 kcal/100 g = 1000 kcal in the pot
+  const pot = await makePot('TotalPot', 1000);
+  await api('POST', `/api/batches/${pot.id}/portion`, { grams: 200, date: today });
+  const entryOf = async () => (await json(await api('GET', `/api/meals/day/${today}`)))
+    .sessions.flatMap(s => s.entries).find(e => e.food_id === pot.foodId && e.quantity_g === 200);
+  assert.strictEqual((await entryOf()).calories, 200);
+
+  // Really cooked down to 800 g: same 1000 kcal over fewer grams = 125 kcal/100 g
+  await api('PATCH', `/api/batches/${pot.id}`, { cooked_g: 800, remaining_g: 600, recalc_past: true });
+  const e = await entryOf();
+  assert.strictEqual(e.calories, 250, 'the 200 g portion should now be 250 kcal');
+  assert.strictEqual(e.protein, 50);
+  assert.strictEqual(await stock('TotalPot'), 600);
+
+  // Without the flag, past portions stay as they were
+  await api('PATCH', `/api/batches/${pot.id}`, { cooked_g: 1000, remaining_g: 800 });
+  assert.strictEqual((await entryOf()).calories, 250);
+});
