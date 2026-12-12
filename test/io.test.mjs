@@ -136,7 +136,8 @@ test('I.O. can read the goal numbers for the weekly review, and nothing else fro
   assert.strictEqual(r.status, 200);
   const body = await r.json();
   assert.deepStrictEqual(Object.keys(body).sort(),
-    ['calorie_goal', 'phase', 'protein_goal', 'protein_min', 'target_weight_kg', 'trend_weight_kg', 'week_budget']);
+    ['bulk_surplus', 'calorie_goal', 'cut_deficit', 'phase', 'protein_goal', 'protein_min', 'target_weight_kg',
+     'trend_weight_kg', 'week_budget']);
   assert.strictEqual((await call('GET', '/api/io/targets')).status, 401);           // no key, no numbers
   assert.strictEqual((await io('GET', '/api/io/settings')).status, 404);            // the rest stays closed
 });

@@ -92,7 +92,9 @@ function ioLoggedEntry(req, res, next) {
 // Read-only goal numbers for I.O.'s Sunday weekly review (19/11/2026): the calorie goal, protein minimum
 // and aim, weekly budget switch, phase, target weight and today's trend weight. Just these keys, so the
 // rest of Settings (passcodes, connections, export) stays closed to the key.
-const TARGET_KEYS = ['calorie_goal', 'protein_goal', 'protein_min', 'week_budget', 'phase', 'target_weight_kg'];
+// cut_deficit / bulk_surplus (12/12): the planned pace, for I.O.'s weekly calorie nudge (goal-nudge below).
+const TARGET_KEYS = ['calorie_goal', 'protein_goal', 'protein_min', 'week_budget', 'phase', 'target_weight_kg',
+  'cut_deficit', 'bulk_surplus'];
 router.get('/targets', (req, res) => {
   try {
     const db = getDb();
