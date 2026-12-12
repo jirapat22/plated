@@ -740,3 +740,4 @@ module.exports.shouldRetryIron = shouldRetryIron;
 module.exports.importBodyweight = importBodyweight;
 module.exports.splitEstimated = splitEstimated;
 module.exports.getBaseUrl = getBaseUrl;
+module.exports.phaseCalories = phaseCalories;

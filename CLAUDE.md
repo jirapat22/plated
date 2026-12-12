@@ -93,6 +93,10 @@ why `test/http.test.mjs` polls rather than sleeps.
 
 ## Rules that bite
 
+**I.O.'s goal nudge (`POST /api/io/goal-nudge {kcal}`, 12/12/2026) moves `cut_deficit` / `bulk_surplus`, never
+`calorie_goal` alone**, because the goal is derived (tdee -/+ that) and every IronLog sync recomputes it. Whole kcal,
++-100 max, cut/bulk with a TDEE only, once per 6 days (`io_goal_nudge_at`). Tests in `test/io.test.mjs`.
+
 **Bump `CACHE_NAME` in `public/sw.js` on every `public/` change.** It is
 hand-maintained (`plated-vNNN`) and it is the entire update mechanism: the worker
 does not `skipWaiting()`, so a new version sits waiting until the user taps the

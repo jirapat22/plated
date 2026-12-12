@@ -18,7 +18,10 @@ const foodsRoutes = require('./foods');
 const weightRoutes = require('./weight');
 const measurementsRoutes = require('./measurements');
 const { allSettings } = require('../utils/profileSettings');
-const { trendWeight } = require('../utils/macros');
+const { trendWeight, recalcMacroGoals } = require('../utils/macros');
+const { snapshotGoals } = require('../utils/goals');
+const { todayLocal, tzFor } = require('../utils/tz');
+const { phaseCalories } = require('./ironlog');
 
 function requireIoKey(req, res, next) {
   const required = process.env.IO_API_KEY?.trim();
@@ -98,6 +101,52 @@ router.get('/targets', (req, res) => {
     const bw = trendWeight(db, req.profileId);
     out.trend_weight_kg = bw != null ? Math.round(bw * 10) / 10 : null;
     res.json(out);
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// POST /api/io/goal-nudge {kcal} (12/12/2026, North Star "weekly calorie auto-adjust"): I.O. suggests a small
+// change from Pat's weight TREND once a week and he taps Apply. The calorie goal is DERIVED here (tdee - cut
+// deficit / + bulk surplus, see ironlog.js "Who owns what"), and every IronLog sync recomputes it, so writing
+// calorie_goal straight would be undone. This moves the part Plated owns (deficit or surplus) instead.
+// Tight on purpose: whole kcal, at most +-100, a cut or bulk with a TDEE, deficit/surplus kept 0-1000, and
+// at most once every 6 days (a stolen key can only nudge, never wreck the plan).
+const NUDGE_MAX = 100;
+const NUDGE_EVERY_DAYS = 6;
+router.post('/goal-nudge', express.json(), (req, res) => {
+  try {
+    const kcal = req.body?.kcal;
+    if (!Number.isInteger(kcal) || kcal === 0 || Math.abs(kcal) > NUDGE_MAX) {
+      return res.status(400).json({ error: `kcal must be a whole number from -${NUDGE_MAX} to ${NUDGE_MAX}, not 0` });
+    }
+    const db = getDb();
+    const pid = req.profileId;
+    const s = allSettings(db, pid);
+    const phase = s.phase;
+    const tdee = parseFloat(s.tdee) || null;
+    if (!['cut', 'bulk'].includes(phase) || !tdee) {
+      return res.status(409).json({ error: 'needs a cut or bulk phase with a TDEE set in Plated' });
+    }
+    const today = todayLocal(tzFor(db, pid));
+    const last = s.io_goal_nudge_at;
+    if (last && (new Date(today) - new Date(last)) / 86400000 < NUDGE_EVERY_DAYS) {
+      return res.status(429).json({ error: `already nudged on ${last}`, last });
+    }
+    const key = phase === 'cut' ? 'cut_deficit' : 'bulk_surplus';
+    const before = parseFloat(s[key]) || (phase === 'cut' ? 500 : 300);
+    // More food = a smaller deficit or a bigger surplus
+    const after = phase === 'cut' ? before - kcal : before + kcal;
+    if (after < 0 || after > 1000) return res.status(409).json({ error: `${key} would be ${after}, outside 0-1000` });
+    const set = db.prepare('INSERT OR REPLACE INTO profile_settings (profile_id, key, value) VALUES ($pid, $key, $value)');
+    const oldGoal = parseFloat(s.calorie_goal) || null;
+    const goal = phaseCalories(tdee, phase, phase === 'cut' ? after : 500, phase === 'bulk' ? after : 300);
+    set.run({ pid, key, value: String(after) });
+    set.run({ pid, key: 'calorie_goal', value: String(goal) });
+    set.run({ pid, key: 'io_goal_nudge_at', value: today });
+    recalcMacroGoals(db, pid);
+    snapshotGoals(db, pid, today);
+    res.json({ phase, [key]: after, calorie_goal: goal, previous_calorie_goal: oldGoal });
   } catch (err) {
     sendError(res, err);
   }

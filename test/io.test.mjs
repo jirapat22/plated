@@ -140,3 +140,26 @@ test('I.O. can read the goal numbers for the weekly review, and nothing else fro
   assert.strictEqual((await call('GET', '/api/io/targets')).status, 401);           // no key, no numbers
   assert.strictEqual((await io('GET', '/api/io/settings')).status, 404);            // the rest stays closed
 });
+
+test('goal nudge: a small change through the cut deficit, at most +-100, once every 6 days', async () => {
+  const auth = { Authorization: `Bearer ${patToken}` };
+  // No phase yet: refused (nothing Plated owns to move)
+  assert.strictEqual((await io('POST', '/api/io/goal-nudge', { kcal: -50 })).status, 409);
+  const set = await call('PATCH', '/api/settings', { tdee: '2300', phase: 'cut', cut_deficit: '400', calorie_goal: '1900' }, auth);
+  assert.strictEqual(set.status, 200);
+  for (const bad of [0, 150, -101, 12.5, '50', null]) {
+    assert.strictEqual((await io('POST', '/api/io/goal-nudge', { kcal: bad })).status, 400, String(bad));
+  }
+  assert.strictEqual((await call('POST', '/api/io/goal-nudge', { kcal: -50 })).status, 401);   // no key
+  const r = await io('POST', '/api/io/goal-nudge', { kcal: -100 });
+  assert.strictEqual(r.status, 200);
+  const body = await r.json();
+  assert.strictEqual(body.cut_deficit, 500);                 // less food = a bigger deficit
+  assert.strictEqual(body.calorie_goal, 1800);               // 2300 - 500, derived like a sync would
+  assert.strictEqual(body.previous_calorie_goal, 1900);
+  const s = await (await call('GET', '/api/settings', undefined, auth)).json();
+  assert.strictEqual(String(s.calorie_goal), '1800');
+  assert.strictEqual(String(s.cut_deficit), '500');
+  // A second nudge the same week is refused
+  assert.strictEqual((await io('POST', '/api/io/goal-nudge', { kcal: 50 })).status, 429);
+});
