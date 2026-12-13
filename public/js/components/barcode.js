@@ -4,7 +4,11 @@ let scannerInstance = null;
 
 function stopScanner() {
   if (scannerInstance) {
-    scannerInstance.stop().catch(() => {});
+    // html5-qrcode THROWS right away (not a rejected promise) when the camera never started or already
+    // stopped: "Cannot stop, scanner is not running or paused" (I.O. crash report 13/12). try + catch covers both.
+    try {
+      scannerInstance.stop().catch(() => {});
+    } catch { /* not running: nothing to stop */ }
     scannerInstance = null;
   }
 }
