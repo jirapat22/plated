@@ -7,8 +7,8 @@
 // a quick log from Discord goes through the same validation, idempotency and
 // bookkeeping as one typed in the app — but only through the handful of routes
 // allowlisted below. Everything else (settings, export, most deletes, weight edits,
-// other profiles) answers 404, so a leaked key can add meals and read Pat's own
-// food/weight history (for the coach), nothing more.
+// other profiles) answers 404, so a leaked key can add meals and weigh-ins and read Pat's
+// own food/weight history (for the coach), nothing more.
 const express = require('express');
 const { sendError } = require('../utils/sendError');
 const { getDb } = require('../db');
@@ -157,8 +157,22 @@ router.post('/goal-nudge', express.json(), (req, res) => {
 router.use('/meals', allow('POST /log', 'GET /day/', 'GET /summary', 'DELETE /entries/'), ioLoggedEntry,
   mealsRoutes);                                                      // log a meal (and undo it), read days back
 router.use('/foods', allow('POST /'), foodsRoutes);                    // save a food read off a label
-// Read-only, for I.O.'s training coach (daily totals above, plus weight and tape measurements)
-router.use('/weight', allow('GET /'), weightRoutes);
+// Weight: read for the coach, plus (approved 11b, Pat 13/12/2026) "weight 72.4" typed in Discord logs a weigh-in
+// through the app's own POST (same validation, idempotency, IronLog push), GET /day/ tells I.O. whether today is
+// logged yet, and DELETE is only for a weigh-in I.O. itself logged in the last 2 days (its ↩️ Undo).
+function ioLoggedWeight(req, res, next) {
+  // Only DELETE /<id>, and only for an id that one of I.O.'s own weigh-ins answered with
+  const m = /^\/(\d+)$/.exec(req.path);
+  const id = m ? parseInt(m[1]) : 0;
+  const mine = id > 0 && req.query.profile === undefined && getDb().prepare(`SELECT 1 FROM idempotency
+    WHERE profile_id = $p AND client_id LIKE 'weight:io-%' AND created_at >= datetime('now', '-2 days')
+      AND json_extract(response, '$.id') = $id`).get({ p: req.profileId, id });
+  if (!mine) return res.status(404).json({ error: 'I.O. can only undo a weigh-in it logged itself (last 2 days)' });
+  next();
+}
+const weightGate = allow('GET /', 'GET /day/', 'POST /');
+router.use('/weight', (req, res, next) => (req.method === 'DELETE' ? ioLoggedWeight : weightGate)(req, res, next),
+  weightRoutes);
 router.use('/measurements', allow('GET /'), measurementsRoutes);
 
 module.exports = router;

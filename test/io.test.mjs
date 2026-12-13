@@ -109,9 +109,8 @@ test('I.O. can undo an entry it logged itself, and nothing else', async () => {
 
 test('everything outside the allowlist is closed', async () => {
   for (const [m, p] of [
-    ['POST', '/api/io/weight'],
-    ['DELETE', '/api/io/weight/1'],
-    ['GET', '/api/io/weight/day/2026-10-29'],
+    ['DELETE', '/api/io/weight/1'],          // not one I.O. logged
+    ['PATCH', '/api/io/weight/1'],
     ['DELETE', '/api/io/meals/sessions/1'],
     ['GET', '/api/io/foods/search?q=egg'],
     ['GET', '/api/io/settings'],
@@ -119,6 +118,26 @@ test('everything outside the allowlist is closed', async () => {
   ]) {
     assert.strictEqual((await io(m, p)).status, 404, `${m} ${p} should be closed to I.O.`);
   }
+});
+
+test('I.O. logs a weigh-in ("weight 72.4", approved 11b), sees it on the day, and can undo only its own', async () => {
+  assert.strictEqual(await (await io('GET', `/api/io/weight/day/${today()}`)).json(), null);
+  assert.strictEqual((await io('POST', '/api/io/weight', { weight_kg: 'abc' })).status, 400);   // same checks as the app
+  const r = await io('POST', '/api/io/weight', { weight_kg: 72.4, client_id: 'io-weight-test-1' });
+  assert.strictEqual(r.status, 201);
+  const w = await r.json();
+  assert.strictEqual(w.weight_kg, 72.4);
+  // A resend with the same client_id doesn't add a second weigh-in
+  const again = await (await io('POST', '/api/io/weight', { weight_kg: 72.4, client_id: 'io-weight-test-1' })).json();
+  assert.strictEqual(again.id, w.id);
+  assert.strictEqual((await (await io('GET', `/api/io/weight/day/${today()}`)).json()).id, w.id);
+  // A weigh-in Pat typed in the app can't be deleted through I.O.'s key
+  const mineInApp = await (await call('POST', '/api/weight', { weight_kg: 71.9 }, { Authorization: `Bearer ${patToken}` })).json();
+  assert.strictEqual((await io('DELETE', `/api/io/weight/${mineInApp.id}`)).status, 404);
+  assert.strictEqual((await io('DELETE', `/api/io/weight/${w.id}?profile=2`)).status, 404);
+  assert.strictEqual((await io('DELETE', `/api/io/weight/${w.id}`)).status, 200);
+  assert.strictEqual((await io('DELETE', `/api/io/weight/${mineInApp.id}`)).status, 404);
+  await call('DELETE', `/api/weight/${mineInApp.id}`, undefined, { Authorization: `Bearer ${patToken}` });
 });
 
 test('the coach can read daily totals, weight and measurements, for the pinned profile only', async () => {
