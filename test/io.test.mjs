@@ -171,6 +171,12 @@ test('goal nudge: a small change through the cut deficit, at most +-100, once ev
     assert.strictEqual((await io('POST', '/api/io/goal-nudge', { kcal: bad })).status, 400, String(bad));
   }
   assert.strictEqual((await call('POST', '/api/io/goal-nudge', { kcal: -50 })).status, 401);   // no key
+  // Bug hunt 22/12/2026: a nudge to a deficit of 0 was saved, but every reader treats 0 as "unset" (|| 500), so the
+  // next IronLog sync dropped the goal by ~500 kcal. It's refused now, and nothing is written.
+  await call('PATCH', '/api/settings', { cut_deficit: '100' }, auth);
+  assert.strictEqual((await io('POST', '/api/io/goal-nudge', { kcal: 100 })).status, 409);
+  assert.strictEqual(String((await (await call('GET', '/api/settings', undefined, auth)).json()).cut_deficit), '100');
+  await call('PATCH', '/api/settings', { cut_deficit: '400' }, auth);
   const r = await io('POST', '/api/io/goal-nudge', { kcal: -100 });
   assert.strictEqual(r.status, 200);
   const body = await r.json();

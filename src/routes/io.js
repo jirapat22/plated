@@ -139,7 +139,9 @@ router.post('/goal-nudge', express.json(), (req, res) => {
     const before = parseFloat(s[key]) || (phase === 'cut' ? 500 : 300);
     // More food = a smaller deficit or a bigger surplus
     const after = phase === 'cut' ? before - kcal : before + kcal;
-    if (after < 0 || after > 1000) return res.status(409).json({ error: `${key} would be ${after}, outside 0-1000` });
+    // At least 1: everywhere else reads a 0 deficit/surplus as "not set" (`|| 500` / `|| 300`), so a saved 0 came
+    // back as 500 at the next IronLog sync and quietly cut ~500 kcal off the goal (bug hunt 22/12/2026).
+    if (after < 1 || after > 1000) return res.status(409).json({ error: `${key} would be ${after}, outside 1-1000` });
     const set = db.prepare('INSERT OR REPLACE INTO profile_settings (profile_id, key, value) VALUES ($pid, $key, $value)');
     const oldGoal = parseFloat(s.calorie_goal) || null;
     const goal = phaseCalories(tdee, phase, phase === 'cut' ? after : 500, phase === 'bulk' ? after : 300);
