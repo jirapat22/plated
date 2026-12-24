@@ -343,6 +343,19 @@ img { display: block; max-width: 100%; }
   .view-enter { animation: none; }
 }
 
+/* "That worked": the ring card swells a touch and settles when a log adds to
+   today's total (utils/motion.js pulse()). Scale only, so it stays smooth on a
+   phone, and 300ms so it is over before you have looked away. */
+.logged-pulse { animation: logged-pulse 300ms cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes logged-pulse {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logged-pulse { animation: none; }
+}
+
 /* ─── Cards ──────────────────────────────────────────────── */
 .card {
   background: var(--surface);

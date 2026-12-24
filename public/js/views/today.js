@@ -10,6 +10,7 @@ import { trendWeightNow } from '../utils/stats.js';
 import { weekBudget } from '../utils/weekBudget.js';
 import { nextMealHint } from '../utils/nextMeal.js';
 import { weightPace } from '../utils/weightPace.js';
+import { carryOver, rollNumber, pulse } from '../utils/motion.js';
 import { classifyIronlog } from '../utils/ironlogState.js';
 import { openOnboarding } from '../components/onboarding.js';
 
@@ -103,6 +104,13 @@ async function fetchIronLog(dateStr) {
 // date so a shared phone never shows one person's burn on another's screen,
 // even for a frame.
 let ironlogMemo = { key: null, data: null };
+
+// What the ring, macro bars and big number showed last paint, so the next paint
+// can move FROM there (utils/motion.js explains why a rebuilt screen otherwise
+// never animates). Module scope for the same reason as ironlogMemo: Today
+// remounts on every tab switch. Keyed by profile and date, so a new day or a
+// different person starts from zero rather than from someone else's ring.
+let motionMemo = { key: null, dash: new Map(), width: new Map(), eaten: null };
 
 // ── Main render ──────────────────────────────────────────────
 export function renderToday(container) {
@@ -746,6 +754,28 @@ export function renderToday(container) {
 
     // Render macro bar
     renderMacroBar(document.getElementById('macro-bar-root'), t, goals, true, partial, { minInHeader: true });
+
+    // ── Motion: show what changed ──
+    // First paint of the day: the ring and bars fill from empty and the number
+    // counts up, once. After that they only move when a value really changed,
+    // so switching tabs is still, and logging a meal visibly adds to the ring.
+    {
+      const mk = memoKey();
+      if (motionMemo.key !== mk) motionMemo = { key: mk, dash: new Map(), width: new Map(), eaten: null };
+      const first = motionMemo.eaten == null;
+      carryOver(motionMemo.dash,
+        [...container.querySelectorAll('#goal-card .ring-fill')].map((el, i) => [`${i}|${el.getAttribute('class')}`, el]),
+        'strokeDasharray', `0 ${CIRC}`);
+      carryOver(motionMemo.width,
+        [...container.querySelectorAll('#macro-bar-root .mb-fill')].map((el, i) => [String(i), el]),
+        'width', '0%');
+      rollNumber(container.querySelector('#goal-card .ring-kcal'),
+        first ? 0 : motionMemo.eaten, eaten, n => fmtE(n), partial?.calories ? '+' : '');
+      // The "that worked" nudge: only when the total went UP since the last
+      // paint, which is what a log looks like from here.
+      if (!first && eaten > motionMemo.eaten) pulse(container.querySelector('#goal-card'));
+      motionMemo.eaten = eaten;
+    }
 
     // Render sessions
     const mealsList = document.getElementById('meals-list');
