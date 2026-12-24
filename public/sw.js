@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plated-v300';
+const CACHE_NAME = 'plated-v302';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -22,6 +22,8 @@ const STATIC_ASSETS = [
   '/js/utils/foodIcon.js',
   '/js/utils/logCheck.js',
   '/js/utils/weekBudget.js',
+  '/js/utils/nextMeal.js',
+  '/js/utils/weightPace.js',
   '/js/utils/bugReport.js',
   '/js/utils/refresh.js',
   '/js/utils/phase.js',

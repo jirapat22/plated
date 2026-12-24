@@ -4,6 +4,7 @@ import { localDate, addDaysIso }      from '../utils/date.js';
 import { showToast, navigateTo, showConfirm } from '../app.js';
 import { openFoodEntry, lazySession, undoAteLight } from './log.js';
 import { classifyDay, isFlagged, calcStreak, LOG_STRONG, LOG_COMPLETE, LOG_EMPTY, LOG_TODAY } from '../utils/logCheck.js';
+import { linFit } from '../utils/weightPace.js';
 import { movingAvg, trendWeightNow, weeklyTrendChange, etaWeeks, maintenanceShortfall, tCrit95, progressToTarget } from '../utils/stats.js';
 
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -135,16 +136,7 @@ function mondayOf(dateStr) {
 }
 
 // Least-squares slope of y over x (used for the weight trend, kg/day).
-function linFit(xs, ys) {
-  const n = xs.length;
-  if (n < 2) return null;
-  const sx = xs.reduce((a, b) => a + b, 0);
-  const sy = ys.reduce((a, b) => a + b, 0);
-  const sxx = xs.reduce((a, b) => a + b * b, 0);
-  const sxy = xs.reduce((a, b, i) => a + b * ys[i], 0);
-  const denom = n * sxx - sx * sx;
-  return denom === 0 ? null : (n * sxy - sx * sy) / denom;
-}
+// linFit lives in utils/weightPace.js now, shared with Today's pace line.
 
 // How much that slope can be trusted: the standard error of the fitted line,
 // from the spread of the weigh-ins around it. Multiplied by 7,700 it becomes a

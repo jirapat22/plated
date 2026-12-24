@@ -8,6 +8,8 @@ import { classifyDay, isFlagged, LOG_STRONG } from '../utils/logCheck.js';
 import { assert } from '../utils/bugReport.js';
 import { trendWeightNow } from '../utils/stats.js';
 import { weekBudget } from '../utils/weekBudget.js';
+import { nextMealHint } from '../utils/nextMeal.js';
+import { weightPace } from '../utils/weightPace.js';
 import { classifyIronlog } from '../utils/ironlogState.js';
 import { openOnboarding } from '../components/onboarding.js';
 
@@ -145,7 +147,9 @@ export function renderToday(container) {
         api.getCached(`/api/meals/day/${viewDate}`),
         api.getCached('/api/settings'),
         api.getCached(`/api/weight/day/${viewDate}`, null),
-        api.getCached('/api/weight?limit=10', []),
+        // 40, not 10: the pace line needs 28 days of weigh-ins, and someone
+        // weighing daily has 10 of those in under a fortnight.
+        api.getCached('/api/weight?limit=40', []),
         // Just enough history to judge YESTERDAY. Today can never flag itself —
         // the day isn't finished — so the under-logging nudge that lives in
         // this file could never appear, and the only place it was reachable was
@@ -448,6 +452,14 @@ export function renderToday(container) {
     const weightPairs = Object.keys(weightByDate).sort().map(d => [d, weightByDate[d]]);
     const trendWeight = weightPairs.length >= 2
       ? trendWeightNow(weightPairs, { today: localDate() }) : null;
+    // Direction, not just a number: the same 28-day pace Trends judges the cut
+    // by (utils/weightPace.js), so this row and Trends never disagree.
+    const pace = weightPace(weightPairs, localDate(), settings.phase || 'maintain');
+    const nextMeal = nextMealHint({
+      hour: new Date().getHours(), eaten, budget: combined,
+      proteinEaten: t.protein, proteinGoal: goals.protein,
+      fmt: fmtE, unit: ul,
+    });
     // Trend leads by default now; 'raw' only when explicitly chosen. A single
     // weigh-in swings ~2kg on water — this user went 77.2 → 75.25 in two days —
     // and the headline number is what gets reacted to. The trend is the one
@@ -575,6 +587,16 @@ export function renderToday(container) {
         </div>
       </div>
 
+      ${nextMeal ? `
+      <!-- Next meal: the ring's "left" turned into a plan for the next plate.
+           Only once something is logged (see utils/nextMeal.js). -->
+      <div class="calm-block">
+        <div class="card next-meal" aria-live="polite">
+          <span class="next-meal-label">Next meal</span>
+          <span class="next-meal-text">${esc(nextMeal)}</span>
+        </div>
+      </div>` : ''}
+
       <!-- Macros: their own card now, not squeezed under the rings. The
            protein minimum moves up into the header note so the protein row
            itself can stay on one line at 390px. -->
@@ -625,7 +647,8 @@ export function renderToday(container) {
         <details class="card nl-details">
           <summary class="calm-slim">
             <span class="calm-ic">${icon(ICON_SCALE, 16)}</span>
-            <span class="calm-slim-t">Bodyweight</span>
+            <span class="calm-slim-t">Bodyweight${pace ? `
+              <span class="weight-pace${pace.good ? ' good' : ''}">${esc(pace.text)}</span>` : ''}</span>
             <span class="num calm-slim-n">${weightBigHtml}</span>
             <span class="nl-chev" style="font-size:9px;color:var(--text-faint)">▾</span>
           </summary>
