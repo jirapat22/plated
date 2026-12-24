@@ -471,8 +471,18 @@ export function renderToday(container) {
           <div class="today-date">Today</div>
           <div class="today-day">${new Date(viewDate + 'T00:00:00').toLocaleDateString('en-NZ', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
           ${phaseBadge(settings.phase)}
+          <!-- Computer only (CSS shows it at 900px and up, where the floating
+               button is hidden). A wide screen has no thumb to reach for, and a
+               button floating in the corner of a page that barely scrolls sat
+               permanently on top of the last meal's Quick Log. -->
+          <button class="header-log" id="header-log" type="button">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            Log food
+          </button>
         </div>
       </div>
 
@@ -803,8 +813,10 @@ export function renderToday(container) {
 
     // The floating button and Quick Log defer creating the meal until something
     // actually goes into it (see lazySession), so dismissing leaves nothing.
-    document.getElementById('fab-log').addEventListener('click', () =>
-      openFoodEntry(lazySession(viewDate), () => load()));
+    for (const id of ['fab-log', 'header-log']) {
+      document.getElementById(id)?.addEventListener('click', () =>
+        openFoodEntry(lazySession(viewDate), () => load()));
+    }
     document.getElementById('quick-log-standalone').addEventListener('click', () =>
       openQuickLog(lazySession(viewDate), () => load()));
 

@@ -252,6 +252,14 @@ function makeChart(id, labels, data, color, yLabel, opts = {}) {
     pointBorderWidth:     opts.pointBorderWidths || 1,
     pointRadius:          opts.pointRadii  || 2,
     pointHoverRadius:     6,
+    // The stretch of line INTO today is drawn faint and dashed. Today is on the
+    // chart on purpose (hollow dot, "watch it build"), but a solid line from a
+    // finished 2,700 day down to a 1,600 lunchtime read as a crash: the screen
+    // said "you stopped eating" when the day simply wasn't over.
+    segment: opts.inProgressIdx >= 0 ? {
+      borderDash:  c => (c.p1DataIndex === opts.inProgressIdx ? [4, 4] : undefined),
+      borderColor: c => (c.p1DataIndex === opts.inProgressIdx ? color + '66' : undefined),
+    } : undefined,
   }];
 
   // Smoothed trend line
@@ -340,7 +348,13 @@ function makeChart(id, labels, data, color, yLabel, opts = {}) {
         y: {
           ...CD.scales.y,
           title: { display: true, text: yLabel, color: cssVar('--text-muted'), font: { size: 10 } },
-          ticks: { ...CD.scales.y.ticks, callback: v => `${Math.round(v)}` },
+          // Whole numbers only when the axis steps are whole. A weight chart
+          // spanning 81-83 kg steps by 0.5, and Math.round turned that into
+          // "83, 83, 82, 82, 81, 81": six labels, three values, no way to read it.
+          ticks: { ...CD.scales.y.ticks, callback: (v, i, ts) => {
+            const step = ts.length > 1 ? Math.abs(ts[1].value - ts[0].value) : 1;
+            return step < 1 ? v.toFixed(1) : `${Math.round(v)}`;
+          } },
         },
       },
     },
@@ -530,7 +544,8 @@ export function renderTrends(container) {
     const pointBorderColors = chartRows.map(r => !r ? 'transparent' : isFlagged(r.status) ? FLAG : DOT);
     const pointBorderWidths = chartRows.map(r => !r ? 0 : inProg(r) ? 2 : 1);
     const pointRadii        = chartRows.map(r => !r ? 0 : inProg(r) ? 4 : isFlagged(r.status) ? 5 : 2);
-    const pointOpts   = { pointColors, pointBorderColors, pointBorderWidths, pointRadii };
+    const pointOpts   = { pointColors, pointBorderColors, pointBorderWidths, pointRadii,
+                          inProgressIdx: chartRows.findIndex(inProg) };
     // The 7-day line stops at yesterday. movingAvg is trailing, so only the last
     // point ever saw today — nulling it is the whole fix. Left in, a 603 kcal
     // morning pulled the visible trend down by ~200 and made a flat month look

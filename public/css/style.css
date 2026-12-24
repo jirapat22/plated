@@ -799,6 +799,23 @@ canvas { max-width: 100%; }
   border: 1px dashed var(--border);
   border-radius: var(--radius-sm);
 }
+/* Today's header "Log food" button: the computer's version of the FAB. Hidden
+   on a phone, shown (and the FAB hidden) in the 900px block further down. */
+.header-log {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform .12s ease;
+}
+.header-log:active { transform: scale(.96); }
+
 /* Clear the FAB so it never covers the last meal card's Add Food row. */
 .today-view { padding-bottom: 76px; }
 
@@ -2250,6 +2267,9 @@ canvas { max-width: 100%; }
   /* The Log button sits in the content column's corner, not over a nav that is
      no longer at the bottom. */
   .fab-log { bottom: 24px; right: 28px; }
+  /* Today only: the header carries the button instead (see .header-log). */
+  .today-view .fab-log { display: none; }
+  .today-view .header-log { display: inline-flex; }
 
   /* Banners anchored above the bottom nav lose that offset, and stop
      stretching across the whole screen. */
