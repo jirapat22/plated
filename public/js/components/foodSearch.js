@@ -50,12 +50,10 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
            because Foods' own tab strip already records that decision: sideways
            scroll "hid tabs off the right edge with nothing to hint they were
            there". -->
-      <!-- Since 25/12/2026: a grid of equal cells with the emoji above the
-           label, so the chips fill one even row at 390px (five cells of ~66px)
-           instead of wrapping 4 + 1 with "Presets" alone on a second line.
-           auto-fit drops to 3 + 2 at 150% text rather than overflowing, so the
-           wrapping rule above still holds. Each cell is 52px tall: a thumb
-           target, not a 28px pill. -->
+      <!-- Since 25/12/2026: one quiet panel, emoji beside each label, the
+           same look as the Foods tab strip (stacked boxes were tried first and
+           read as clunky). 3 across on a phone, 2 across at 150% text, each
+           cell 40px tall: a thumb target, not a 28px pill. Columns: .fs-chips. -->
       <div class="fs-chips">
         <button class="fs-chip active" data-filter="recent"><span class="chip-ic" aria-hidden="true">🕐</span>Recent</button>
         <button class="fs-chip" data-filter="favourites"><span class="chip-ic" aria-hidden="true">⭐</span>Favourites</button>

@@ -1029,31 +1029,42 @@ canvas { max-width: 100%; }
   color: var(--accent);
   border-color: rgba(200,184,255,.3);
 }
-/* The Add Food filter row: equal cells, emoji on top (see foodSearch.js). */
+/* The Add Food filter row: one quiet panel, the same look as the Foods tab strip
+   (Pat 25/12 picked it over stacked boxes, which read as "very clunky"). No border per
+   chip; only the picked one is filled, so the row reads as one control, not five buttons.
+
+   Columns: max(96px, 30%) means at most 3 across, and fewer when a label would not fit.
+   The panel sits inside the zoomed .sheet-content, so at 150% text its own CSS width
+   shrinks to about 2/3 and the same rule drops to 2 across by itself. No media query
+   can do that: the viewport does not change when the text size does. */
 .fs-chips {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(max(96px, 30%), 1fr));
+  gap: 2px;
   margin-top: 8px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
 }
 .fs-chips .fs-chip {
-  height: auto;
-  min-height: 52px;
-  padding: 6px 2px;
-  font-size: 11.5px;         /* five across on a 390px phone: "Favourites" touched its edges at 12px */
-  border-radius: 12px;
+  height: 40px;
+  padding: 0 4px;
+  font-size: 13px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  border: 0;
+  background: transparent;
+  border-radius: calc(var(--radius-md) - 4px);
   transition: background-color .15s ease, transform .12s ease;
 }
+.fs-chips .fs-chip.active { background: var(--accent-dim); color: var(--accent); border: 0; }
 .fs-chips .fs-chip:active { transform: scale(.96); }
-.chip-ic { font-size: 18px; line-height: 1; }
+/* The emoji beside each filter label, a touch smaller than the text so the word leads. */
+.chip-ic { font-size: 14px; line-height: 1; }
 
 .food-list-item {
   display: flex;
@@ -2615,7 +2626,8 @@ canvas { max-width: 100%; }
    option is 40px tall (Apple's minimum comfortable tap size is ~44px) with no border of its
    own, and the picked one is a filled accent block, so it's obvious which list you're on. */
 .foods-view #foods-tabs.tab-grid {
-  grid-template-columns: repeat(3, 1fr);
+  /* Same column rule as .fs-chips: 3 across, 2 across at 150% text (see there). */
+  grid-template-columns: repeat(auto-fit, minmax(max(96px, 30%), 1fr));
   gap: 4px;
   padding: 4px !important;
   background: var(--surface-2);
@@ -2625,18 +2637,13 @@ canvas { max-width: 100%; }
 @media (min-width: 720px) {
   .foods-view #foods-tabs.tab-grid { grid-template-columns: repeat(6, 1fr); }
 }
-/* Emoji stacked above the label (Pat 25/12: "bring back the emoji, better layout").
-   Side by side, "🕐 Recent" cut to "Rec..." at 150% text; stacked, each label gets the
-   cell's full width, so all six read in full at every scale. */
 .foods-view #foods-tabs .search-tab {
-  height: auto;
-  min-height: 52px;
-  padding: 6px 4px;
+  height: 40px;
+  padding: 0 4px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 6px;
   font-size: 13px;
   border: 0;
   border-radius: calc(var(--radius-md) - 4px);
