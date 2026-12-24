@@ -63,12 +63,12 @@ export function renderFoods(container) {
              A fresh profile tapped it and read "No foods found" with ~4,800
              seeded foods sitting right there. Cheapest honest fix: call it
              what it is; the search box above reaches everything. -->
-        <button class="search-tab active" data-tab="all">Recent</button>
-        <button class="search-tab" data-tab="favourites">Favourites</button>
-        <button class="search-tab" data-tab="batches">Batches</button>
-        <button class="search-tab" data-tab="presets">Presets</button>
-        <button class="search-tab" data-tab="custom">Custom</button>
-        <button class="search-tab" data-tab="scanned">Scanned</button>
+        <button class="search-tab active" data-tab="all"><span class="chip-ic" aria-hidden="true">🕐</span>Recent</button>
+        <button class="search-tab" data-tab="favourites"><span class="chip-ic" aria-hidden="true">⭐</span>Favourites</button>
+        <button class="search-tab" data-tab="batches"><span class="chip-ic" aria-hidden="true">🍱</span>Batches</button>
+        <button class="search-tab" data-tab="presets"><span class="chip-ic" aria-hidden="true">📋</span>Presets</button>
+        <button class="search-tab" data-tab="custom"><span class="chip-ic" aria-hidden="true">✏️</span>Custom</button>
+        <button class="search-tab" data-tab="scanned"><span class="chip-ic" aria-hidden="true">📷</span>Scanned</button>
       </div>
     </div>
     <div id="foods-list"></div>

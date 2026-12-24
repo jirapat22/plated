@@ -1029,6 +1029,31 @@ canvas { max-width: 100%; }
   color: var(--accent);
   border-color: rgba(200,184,255,.3);
 }
+/* The Add Food filter row: equal cells, emoji on top (see foodSearch.js). */
+.fs-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+.fs-chips .fs-chip {
+  height: auto;
+  min-height: 52px;
+  padding: 6px 2px;
+  font-size: 11.5px;         /* five across on a 390px phone: "Favourites" touched its edges at 12px */
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color .15s ease, transform .12s ease;
+}
+.fs-chips .fs-chip:active { transform: scale(.96); }
+.chip-ic { font-size: 18px; line-height: 1; }
 
 .food-list-item {
   display: flex;
@@ -2600,9 +2625,18 @@ canvas { max-width: 100%; }
 @media (min-width: 720px) {
   .foods-view #foods-tabs.tab-grid { grid-template-columns: repeat(6, 1fr); }
 }
+/* Emoji stacked above the label (Pat 25/12: "bring back the emoji, better layout").
+   Side by side, "🕐 Recent" cut to "Rec..." at 150% text; stacked, each label gets the
+   cell's full width, so all six read in full at every scale. */
 .foods-view #foods-tabs .search-tab {
-  height: 40px;
-  padding: 0 6px;
+  height: auto;
+  min-height: 52px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   font-size: 13px;
   border: 0;
   border-radius: calc(var(--radius-md) - 4px);

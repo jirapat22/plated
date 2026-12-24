@@ -50,12 +50,18 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
            because Foods' own tab strip already records that decision: sideways
            scroll "hid tabs off the right edge with nothing to hint they were
            there". -->
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-        <button class="fs-chip active" data-filter="recent">Recent</button>
-        <button class="fs-chip" data-filter="favourites">Favourites</button>
-        ${opts.onSelectBatch ? '<button class="fs-chip" data-filter="batches">Batches</button>' : ''}
-        ${opts.onSelectLeftover ? '<button class="fs-chip" data-filter="leftovers">Leftovers</button>' : ''}
-        ${opts.onSelectPreset ? '<button class="fs-chip" data-filter="presets">Presets</button>' : ''}
+      <!-- Since 25/12/2026: a grid of equal cells with the emoji above the
+           label, so the chips fill one even row at 390px (five cells of ~66px)
+           instead of wrapping 4 + 1 with "Presets" alone on a second line.
+           auto-fit drops to 3 + 2 at 150% text rather than overflowing, so the
+           wrapping rule above still holds. Each cell is 52px tall: a thumb
+           target, not a 28px pill. -->
+      <div class="fs-chips">
+        <button class="fs-chip active" data-filter="recent"><span class="chip-ic" aria-hidden="true">🕐</span>Recent</button>
+        <button class="fs-chip" data-filter="favourites"><span class="chip-ic" aria-hidden="true">⭐</span>Favourites</button>
+        ${opts.onSelectBatch ? '<button class="fs-chip" data-filter="batches"><span class="chip-ic" aria-hidden="true">🍱</span>Batches</button>' : ''}
+        ${opts.onSelectLeftover ? '<button class="fs-chip" data-filter="leftovers"><span class="chip-ic" aria-hidden="true">🥡</span>Leftovers</button>' : ''}
+        ${opts.onSelectPreset ? '<button class="fs-chip" data-filter="presets"><span class="chip-ic" aria-hidden="true">📋</span>Presets</button>' : ''}
       </div>
     </div>
 
