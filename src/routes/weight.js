@@ -47,7 +47,7 @@ router.get('/day/:date', (req, res) => {
   try {
     const { date } = req.params;
     if (!isRealDate(date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const row = getDb().prepare(
       // id DESC breaks the tie: logged_at is datetime('now'), one-second
@@ -78,7 +78,7 @@ router.post('/', (req, res) => {
     // was given, so a junk string became a weight_log row that no date-keyed
     // read could ever match again.
     if (date != null && !isRealDate(date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const db = getDb();
     const logDate = date || todayLocal(tzFor(db, req.profileId));

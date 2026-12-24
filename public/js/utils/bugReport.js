@@ -158,7 +158,7 @@ export async function submitReport({ type = 'bug_report', message, context = {} 
   if (!msg) return;
   const body = { source: 'manual', type, message: msg, stack: null, context: baseContext(context) };
   const ok = await postReport(body);
-  if (!ok) { enqueue(body); throw new Error('Queued — will send when back online'); }
+  if (!ok) { enqueue(body); throw new Error('Queued: will send when back online'); }
 }
 
 // Per-page-load cap so a pathological loop can't flood Orbit. Manual sends and
@@ -182,7 +182,7 @@ function autoReport(message, stack, ctx = {}) {
 export function reportApiError({ method = 'GET', path = '', status = 0, message = '' }) {
   if (String(path).includes('/api/bug-report')) return;
   if (!shouldSend(`api:${status}:${path}`)) return;
-  const label = `API ${status || 'network error'} on ${method} ${path}${message ? ` — ${message}` : ''}`;
+  const label = `API ${status || 'network error'} on ${method} ${path}${message ? `: ${message}` : ''}`;
   autoPost({ source: 'frontend', type: 'bug_report', message: label, stack: null,
     context: baseContext({ kind: 'api_error', method, path, status }) });
 }

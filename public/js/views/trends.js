@@ -520,7 +520,7 @@ export function renderTrends(container) {
     const chartNote = (k, what) => {
       const n = partialDays(k);
       if (!n) return '';
-      return `<div style="font-size:10px;color:var(--text-faint);margin-top:8px">${n} day${n === 1 ? '' : 's'} here didn't record ${what} for every meal — ${n === 1 ? 'that point is a floor' : 'those points are floors'}, not a measurement.</div>`;
+      return `<div style="font-size:10px;color:var(--text-faint);margin-top:8px">${n} day${n === 1 ? '' : 's'} here didn't record ${what} for every meal: ${n === 1 ? 'that point is a floor' : 'those points are floors'}, not a measurement.</div>`;
     };
 
     // Flagged (likely-incomplete) days get an orange dot so the gap is visible.
@@ -737,7 +737,7 @@ export function renderTrends(container) {
       }).join('') + `${weekData.some(w => w.part?.[metric]) ? `<div style="font-size:10px;color:var(--text-faint);margin-top:8px">+ = at least this much; a meal that week didn't record ${m.label.toLowerCase()}.</div>` : ''}<div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--text-faint);margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
           <span>avg per fully-logged day</span>
           <span>┃ goal ${m.disp(m.goal)}${anyKg ? ' · kg = 7-day trend move' : ''}</span>
-        </div>${anyKg && weekData.some(w => w.kg == null) ? `<div style="font-size:10px;color:var(--text-faint);margin-top:4px">“–” = no weigh-in that week, so there's nothing to compare.</div>` : ''}${weekData.some(w => w.dropped) ? `<div style="font-size:10px;color:var(--text-faint);margin-top:4px">${weekData.reduce((n, w) => n + w.dropped, 0)} under-logged day(s) left out — a day with a meal missing isn't an average worth taking.</div>` : ''}`;
+        </div>${anyKg && weekData.some(w => w.kg == null) ? `<div style="font-size:10px;color:var(--text-faint);margin-top:4px">“–” = no weigh-in that week, so there's nothing to compare.</div>` : ''}${weekData.some(w => w.dropped) ? `<div style="font-size:10px;color:var(--text-faint);margin-top:4px">${weekData.reduce((n, w) => n + w.dropped, 0)} under-logged day(s) left out: a day with a meal missing isn't an average worth taking.</div>` : ''}`;
     }
 
     // ── "Is it working?" verdict — intake vs actual weight change ──
@@ -839,14 +839,14 @@ export function renderTrends(container) {
       if (phase === 'maintain') {
         verdictGood = Math.abs(weeklyRate) <= 0.15;
         verdictSub = verdictGood ? 'Weight is holding steady.'
-          : `Drifting ${weeklyRate > 0 ? 'up' : 'down'} — nudge intake to hold.`;
+          : `Drifting ${weeklyRate > 0 ? 'up' : 'down'}: nudge intake to hold.`;
       } else {
         verdictGood = phase === 'cut' ? weeklyRate <= -0.05 : weeklyRate >= 0.05;
         verdictSub = phase === 'cut'
-          ? (verdictGood ? `Losing ${Math.abs(weeklyRate).toFixed(2)} kg/wk — your deficit is real.`
-                         : 'Not losing yet — intake is at or above maintenance.')
-          : (verdictGood ? `Gaining ${weeklyRate.toFixed(2)} kg/wk — your surplus is working.`
-                         : 'Not gaining — intake is at or below maintenance.');
+          ? (verdictGood ? `Losing ${Math.abs(weeklyRate).toFixed(2)} kg/wk: your deficit is real.`
+                         : 'Not losing yet: intake is at or above maintenance.')
+          : (verdictGood ? `Gaining ${weeklyRate.toFixed(2)} kg/wk: your surplus is working.`
+                         : 'Not gaining: intake is at or below maintenance.');
       }
       weeksToTarget = etaWeeks({
         curWeight, targetWeight, weeklyRate, working: verdictGood && rateReliable,
@@ -918,10 +918,10 @@ export function renderTrends(container) {
     const expectedCaption = expectedLossKg == null ? null : (() => {
       const gap = expectedLossKg - actualChangeKg;   // +ve = scale heavier than predicted
       const read = Math.abs(gap) < 0.3
-        ? 'The scale is tracking your calories closely — logging and TDEE look about right.'
+        ? 'The scale is tracking your calories closely: logging and TDEE look about right.'
         : gap > 0
-          ? `The scale is ${gap.toFixed(1)} kg above what your calories predict — usually some under-logging, or your TDEE is set too high.`
-          : `The scale is ${Math.abs(gap).toFixed(1)} kg below what your calories predict — your TDEE may be higher than set, or you over-logged / dropped water.`;
+          ? `The scale is ${gap.toFixed(1)} kg above what your calories predict: usually some under-logging, or your TDEE is set too high.`
+          : `The scale is ${Math.abs(gap).toFixed(1)} kg below what your calories predict: your TDEE may be higher than set, or you over-logged / dropped water.`;
       return `Predicted ${fmtChange(expectedLossKg)} from your logged calories vs set TDEE; scale shows ${fmtChange(actualChangeKg)}. ${read}`;
     })();
 
@@ -938,7 +938,7 @@ export function renderTrends(container) {
       if (cfgTdee) {
         const plannedDef = Math.abs(Math.round(cfgTdee - (goal > 0 ? goal : avgCal)));   // the plan is the GOAL, not what you ate
         if (realTDEE < cfgTdee - 150) {
-          s += ` Your set TDEE (${fmtE(cfgTdee)}) is higher than your real burn — your true gap is smaller than the ${fmtE(plannedDef)} you planned, which is why the scale's slow. (Or you're under-logging — see below.)`;
+          s += ` Your set TDEE (${fmtE(cfgTdee)}) is higher than your real burn: your true gap is smaller than the ${fmtE(plannedDef)} you planned, which is why the scale's slow. (Or you're under-logging: see below.)`;
         } else if (realTDEE > cfgTdee + 150) {
           s += ` Your real maintenance is above your set TDEE (${fmtE(cfgTdee)}), so there's a bit more room than your plan assumes.`;
         } else {
@@ -996,7 +996,7 @@ export function renderTrends(container) {
         <div style="font-size:11px;color:var(--text-faint);margin-top:4px;text-align:center;max-width:440px;margin-left:auto;margin-right:auto">${realDef >= 0 ? 'Real deficit' : 'Real surplus'} <b style="color:var(--accent)">${sign(realDef)} ${ul}</b>${planDef != null ? ` · you planned <span style="color:var(--text-muted)">${sign(planDef)}</span>` : ''}</div>
         <div style="font-size:9px;color:var(--text-faint);text-align:center;margin-top:3px">“You eat” is your average intake over the last 4 weeks</div>
         ${intakeDrift ? `<div style="font-size:11px;color:var(--warning);text-align:center;margin-top:6px;line-height:1.5;max-width:440px;margin-left:auto;margin-right:auto">
-          Last ${intakeDrift.days} logged days: <strong>${fmtE(intakeDrift.recent)} ${ul}</strong> —
+          Last ${intakeDrift.days} logged days: <strong>${fmtE(intakeDrift.recent)} ${ul}</strong>:
           ${fmtE(Math.abs(intakeDrift.gap))} ${ul} ${intakeDrift.gap < 0 ? 'below' : 'above'} the 4-week figure above.
           Your intake has ${intakeDrift.gap < 0 ? 'dropped' : 'risen'} recently, so maintenance is still being worked out
           from the ${intakeDrift.gap < 0 ? 'higher' : 'lower'} period and will move as these days fill the window.
@@ -1014,11 +1014,11 @@ export function renderTrends(container) {
     // fallback, so it's never lost when weigh-ins are too noisy to estimate.
     const howWorkedOut = `
       <details style="margin-top:14px">
-        <summary style="cursor:pointer;list-style:none;font-size:11px;color:var(--accent);font-weight:700">ⓘ TDEE vs real maintenance — how is this worked out?</summary>
+        <summary style="cursor:pointer;list-style:none;font-size:11px;color:var(--accent);font-weight:700">ⓘ TDEE vs real maintenance: how is this worked out?</summary>
         <div style="font-size:11px;color:var(--text-faint);line-height:1.7;margin-top:8px">
-          <b style="color:var(--text-muted)">Set TDEE</b> is a starting estimate from your stats (in Settings). It never looks at your results — it's a formula's best guess.<br><br>
-          <b style="color:var(--text-muted)">Real maintenance</b> is measured from what actually happened: your average logged calories minus your real weight change (1&nbsp;kg ≈ 7,700&nbsp;${ul}). ${realTDEE != null ? `If you're losing while eating ${fmtE(avgCal)}, your maintenance has to sit above that — the scale shows by how much. ` : ''}It folds your weigh-ins in, so it's usually the more accurate of the two — <i>as long as your logging is honest</i>.<br><br>
-          If real maintenance reads below your set TDEE, it's one of two things — your TDEE was set too high, <i>or</i> you're under-logging — and from this data alone they look identical. To tell which: weigh your food carefully for ~2 weeks. If the number holds, your TDEE was genuinely high; if it climbs back toward your set TDEE, you were under-logging.
+          <b style="color:var(--text-muted)">Set TDEE</b> is a starting estimate from your stats (in Settings). It never looks at your results: it's a formula's best guess.<br><br>
+          <b style="color:var(--text-muted)">Real maintenance</b> is measured from what actually happened: your average logged calories minus your real weight change (1&nbsp;kg ≈ 7,700&nbsp;${ul}). ${realTDEE != null ? `If you're losing while eating ${fmtE(avgCal)}, your maintenance has to sit above that: the scale shows by how much. ` : ''}It folds your weigh-ins in, so it's usually the more accurate of the two: <i>as long as your logging is honest</i>.<br><br>
+          If real maintenance reads below your set TDEE, it's one of two things: your TDEE was set too high, <i>or</i> you're under-logging, and from this data alone they look identical. To tell which: weigh your food carefully for ~2 weeks. If the number holds, your TDEE was genuinely high; if it climbs back toward your set TDEE, you were under-logging.
         </div>
       </details>`;
 
@@ -1039,17 +1039,17 @@ export function renderTrends(container) {
           <div style="font-size:13px;color:var(--text-muted);margin:2px 0 12px">${verdictSub}</div>
           <div class="stat-grid">
             <div class="stat-cell"><div class="stat-num">${weeklyRate > 0 ? '+' : ''}${weeklyRate.toFixed(2)}</div><div class="stat-lbl">kg / week</div><div class="stat-sub">your real pace</div></div>
-            <div class="stat-cell"><div class="stat-num">${realTDEE != null ? fmtE(realTDEE) : '—'}</div><div class="stat-lbl">real maint. ${ul}</div><div class="stat-sub" style="${maintCI != null ? `color:${maintSteady ? 'var(--success)' : 'var(--warning)'}` : ''}">${
+            <div class="stat-cell"><div class="stat-num">${realTDEE != null ? fmtE(realTDEE) : '–'}</div><div class="stat-lbl">real maint. ${ul}</div><div class="stat-sub" style="${maintCI != null ? `color:${maintSteady ? 'var(--success)' : 'var(--warning)'}` : ''}">${
               maintCI == null ? 'what you burn'
                 : maintSteady ? `steady · ±${fmtE(maintCI)}`
                 : `settling · ±${fmtE(maintCI)}`}</div></div>
             <div class="stat-cell${!targetWeight ? ' set-target-cell' : ''}"${!targetWeight ? ' style="cursor:pointer"' : ''}><div class="stat-num">${weeksToTarget ? '~' + Math.round(weeksToTarget) + 'w' : '–'}</div><div class="stat-lbl"${!targetWeight ? ' style="text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px"' : ''}>${targetWeight ? 'to ' + targetWeight + ' kg' : 'set target'}</div><div class="stat-sub">${weeksToTarget ? 'at this pace' : (targetWeight ? 'not at this pace' : '&nbsp;')}</div></div>
           </div>
-          ${staleDays >= 4 ? `<div style="font-size:11px;color:var(--warning);margin-top:10px">Newest weigh-in is ${staleDays} days old — nothing since then counts toward this.</div>` : ''}
+          ${staleDays >= 4 ? `<div style="font-size:11px;color:var(--warning);margin-top:10px">Newest weigh-in is ${staleDays} days old; nothing since then counts toward this.</div>` : ''}
           ${maintCI != null ? `<div style="font-size:11px;color:var(--text-faint);margin-top:10px;line-height:1.5">${maintSteady
-            ? `Maintenance has settled to within <strong style="color:var(--success)">±${fmtE(maintCI)} ${ul}</strong> — tighter than the ~${fmtE(ADJUST_KCAL)} ${ul} you'd change a goal by, so if your pace is off target this is the moment a change is worth making.`
-            : `This could be anywhere within <strong style="color:var(--warning)">±${fmtE(maintCI)} ${ul}</strong>, which is wider than the ~${fmtE(ADJUST_KCAL)} ${ul} you'd change a goal by — so a change now would sit inside the margin rather than outside it. More weigh-ins narrow it faster than more days do.`}</div>` : ''}
-          ${shortfall ? `<div style="font-size:11px;color:var(--warning);margin-top:10px">Your size and training predict about ${fmtE(shortfall.predicted)} ${ul} — measured maintenance is ${fmtE(shortfall.gap)} lower. That's usually under-logging, sometimes an over-stated activity level. Weigh your food for two weeks before cutting any lower.</div>` : ''}
+            ? `Maintenance has settled to within <strong style="color:var(--success)">±${fmtE(maintCI)} ${ul}</strong>: tighter than the ~${fmtE(ADJUST_KCAL)} ${ul} you'd change a goal by, so if your pace is off target this is the moment a change is worth making.`
+            : `This could be anywhere within <strong style="color:var(--warning)">±${fmtE(maintCI)} ${ul}</strong>, which is wider than the ~${fmtE(ADJUST_KCAL)} ${ul} you'd change a goal by: so a change now would sit inside the margin rather than outside it. More weigh-ins narrow it faster than more days do.`}</div>` : ''}
+          ${shortfall ? `<div style="font-size:11px;color:var(--warning);margin-top:10px">Your size and training predict about ${fmtE(shortfall.predicted)} ${ul}: measured maintenance is ${fmtE(shortfall.gap)} lower. That's usually under-logging, sometimes an over-stated activity level. Weigh your food for two weeks before cutting any lower.</div>` : ''}
           ${!rateReliable ? `<div style="font-size:11px;color:var(--text-faint);margin-top:10px">Weigh-ins are too noisy to estimate maintenance (${weeklyRate > 0 ? '+' : ''}${weeklyRate.toFixed(1)} kg/wk looks like water/scale swing). Weigh in consistently for a steadier read.</div>${howWorkedOut}`
             : `<details class="nl-details" style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
                 <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px">
@@ -1066,7 +1066,7 @@ export function renderTrends(container) {
                 </div>
               </details>`}
         ` : `
-          <div style="font-size:13px;color:var(--text-muted);line-height:1.55">Keep logging to unlock your verdict — it weighs your intake against your real weight change to say whether it's working, and estimates your true maintenance calories.<br><span style="color:var(--text-faint)">Needs ~2 weeks of weigh-ins (have ${wWinVals.length}) and ≥5 fully-logged days (have ${validForAvg.length}).</span></div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.55">Keep logging to unlock your verdict: it weighs your intake against your real weight change to say whether it's working, and estimates your true maintenance calories.<br><span style="color:var(--text-faint)">Needs ~2 weeks of weigh-ins (have ${wWinVals.length}) and ≥5 fully-logged days (have ${validForAvg.length}).</span></div>
         `}
       </div>
 
@@ -1137,7 +1137,7 @@ export function renderTrends(container) {
             : `<div style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-top:10px">
                  ${waistEntries.length === 1
                    ? `First measurement logged: <b style="color:var(--text)">${waistEntries[0][1]} cm</b>. One more and this charts.`
-                   : `Measure at the navel, standing relaxed, same time of day — first thing works best.
+                   : `Measure at the navel, standing relaxed, same time of day: first thing works best.
                       Waist ignores the water swings the scale doesn't, so it's the honest read on a cut.`}
                </div>`}
           <!-- The number leads. The date defaults to today and is changed
@@ -1210,7 +1210,7 @@ export function renderTrends(container) {
           <div class="label">This week</div>
           <span class="range-chip">${wkLabel}</span>
         </div>
-        ${!wkRows.length ? `<div style="font-size:12px;color:var(--text-muted)">No finished days this week yet — today is still being logged.</div>` : `
+        ${!wkRows.length ? `<div style="font-size:12px;color:var(--text-muted)">No finished days this week yet: today is still being logged.</div>` : `
         <div class="stat-grid">
           <div class="stat-cell"><div class="stat-num">${fmtE(wkTotal)}</div><div class="stat-lbl">total ${ul}</div></div>
           <div class="stat-cell"><div class="stat-num">${fmtE(wkAvg)}</div><div class="stat-lbl">avg / day</div></div>
@@ -1272,7 +1272,7 @@ export function renderTrends(container) {
           <div class="stat-cell"><div class="stat-num">${completePct}%</div><div class="stat-lbl">fully logged</div></div>
           <div class="stat-cell"><div class="stat-num" style="color:${recentFlagged.length ? FLAG : 'var(--text)'}">${recentFlagged.length}</div><div class="stat-lbl">need a look</div></div>
         </div>
-        ${todayRow ? `<div style="font-size:11px;color:var(--text-faint);margin-top:10px;line-height:1.5">Today isn't counted in the three figures above — it's still being logged (${fmtE(todayRow.calories || 0)} ${ul} so far). It joins these figures tomorrow.</div>` : ''}
+        ${todayRow ? `<div style="font-size:11px;color:var(--text-faint);margin-top:10px;line-height:1.5">Today isn't counted in the three figures above: it's still being logged (${fmtE(todayRow.calories || 0)} ${ul} so far). It joins these figures tomorrow.</div>` : ''}
       </div>
 
       ${recentFlagged.length ? `
@@ -1280,8 +1280,8 @@ export function renderTrends(container) {
       <div class="card" style="margin-bottom:12px;padding:0">
         <div style="padding:14px 16px 4px;font-size:13px;font-weight:700;color:var(--text-muted)">⚠️ NEEDS A LOOK · LAST 2 WEEKS</div>
         <div style="padding:0 16px 10px;font-size:12px;color:var(--text-muted);line-height:1.5">
-          These days look <strong>under-logged</strong> — under 60% of your ${fmtE(goal)} ${ul} goal with only 1–2 meals, so you probably forgot to log something. Tap <strong>Forgot — add</strong> to log the missing food.<br><br>
-          <strong>Leaving it alone is safe</strong> — an under-logged day is kept out of your averages and your real-maintenance estimate, and stays out even after it drops off this list in 2 weeks. Only tap <strong>Ate light</strong> if you really did eat that little: that counts the day as it stands, and a day with a meal missing would pull those figures down.
+          These days look <strong>under-logged</strong>: under 60% of your ${fmtE(goal)} ${ul} goal with only 1–2 meals, so you probably forgot to log something. Tap <strong>Forgot? Add</strong> to log the missing food.<br><br>
+          <strong>Leaving it alone is safe</strong>: an under-logged day is kept out of your averages and your real-maintenance estimate, and stays out even after it drops off this list in 2 weeks. Only tap <strong>Ate light</strong> if you really did eat that little: that counts the day as it stands, and a day with a meal missing would pull those figures down.
         </div>
         <div style="padding:0 12px 8px">
           ${recentFlagged.slice().reverse().map(r => {
@@ -1297,7 +1297,7 @@ export function renderTrends(container) {
                 <div style="font-size:12px;color:var(--text-muted)">${r.meal_count} meal${r.meal_count === 1 ? '' : 's'} · ${fmtE(r.calories)} ${ul} · only ${pct}% of goal</div>
               </div>
               <div style="display:flex;gap:6px;flex-shrink:0">
-                <button class="review-add"   data-date="${r.date}">Forgot — add</button>
+                <button class="review-add"   data-date="${r.date}">Forgot? Add</button>
                 <button class="review-light" data-date="${r.date}" data-cal="${fmtE(r.calories)}" data-day="${lbl}">Ate light</button>
               </div>
             </div>`;
@@ -1364,7 +1364,7 @@ export function renderTrends(container) {
       const cm = parseFloat(el.value);
       if (!(cm >= 40 && cm <= 200)) {
         // Catches inches typed into a cm box — a 32in waist reads as 32.
-        showToast(cm > 0 && cm < 40 ? 'That looks like inches — this field is cm' : 'Enter a waist in cm', 'error');
+        showToast(cm > 0 && cm < 40 ? 'That looks like inches: this field is cm' : 'Enter a waist in cm', 'error');
         return;
       }
       // Optional extras (Q9): only sent when typed, and checked like the waist
@@ -1562,7 +1562,7 @@ export function renderTrends(container) {
         if (!await showConfirm({
           title: `Count ${btn.dataset.day} as a light day?`,
           body: `Its ${btn.dataset.cal} ${ul} will then count toward your averages and your real maintenance estimate.
-If a meal is just missing, cancel and use "Forgot — add" instead — or leave the day alone, which already keeps it out of those figures.`,
+If a meal is just missing, cancel and use "Forgot? Add" instead, or leave the day alone, which already keeps it out of those figures.`,
           cta: 'Yes, I ate light',
         })) return;
         try {

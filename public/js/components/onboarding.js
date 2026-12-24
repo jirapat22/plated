@@ -107,7 +107,7 @@ export function openOnboarding(onDone) {
           ` : step === 2 ? `
             <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
               Your whole day, not just the gym. Judge it by the hours you're
-              <i>not</i> training — that's most of them.
+              <i>not</i> training: that's most of them.
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
               ${ACTIVITY.map(a =>
@@ -139,10 +139,10 @@ export function openOnboarding(onDone) {
               </div>` : ''}
             <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px">
               <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);gap:10px">
-                <span>Maintenance</span><span class="num" style="color:var(--text);font-weight:700">${t != null ? fmtE(t) + ' ' + unitLabel() : '—'}</span>
+                <span>Maintenance</span><span class="num" style="color:var(--text);font-weight:700">${t != null ? fmtE(t) + ' ' + unitLabel() : '–'}</span>
               </div>
               <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:6px;gap:10px">
-                <span>Daily goal</span><span class="num" style="color:var(--accent)">${goal() != null ? fmtE(Math.round(goal())) + ' ' + unitLabel() : '—'}</span>
+                <span>Daily goal</span><span class="num" style="color:var(--accent)">${goal() != null ? fmtE(Math.round(goal())) + ' ' + unitLabel() : '–'}</span>
               </div>
               <div style="font-size:10px;color:var(--text-faint);margin-top:8px;line-height:1.45">
                 An estimate from your size, not a measurement. Trends works out your real
@@ -198,7 +198,7 @@ export function openOnboarding(onDone) {
           const bad = outOfRange({ weightKg: w, heightCm: h, age: a });
           if (bad) { showToast(bad, 'error'); return; }
           // Asked for rather than assumed — see the note on `d` above.
-          if (!d.sex) { showToast('Pick male or female — the estimate needs it', 'error'); return; }
+          if (!d.sex) { showToast('Pick male or female: the estimate needs it', 'error'); return; }
           step = 2; draw(); return;
         }
         if (step === 2) { step = 3; draw(); return; }
@@ -228,7 +228,7 @@ export function openOnboarding(onDone) {
           // making them enter the same number again on Today.
           try { await api.post('/api/weight', { weight_kg: parseFloat(d.kg), date: localDate() }); } catch { /* non-fatal */ }
           hideSheet();
-          showToast(`You're set — ${fmtE(g)} ${unitLabel()} a day`, 'success');
+          showToast(`You're set: ${fmtE(g)} ${unitLabel()} a day`, 'success');
           onDone?.();
         } catch (err) {
           showToast(err.message, 'error');

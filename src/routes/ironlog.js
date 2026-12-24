@@ -89,7 +89,7 @@ function getBaseUrl(pid) {
   // where the server actually sends a request, so it is the line that has to be
   // sure — /api/ironlog/raw echoes the response verbatim.
   if (!isSafeExternalUrl(url)) {
-    throw new Error('IronLog URL must be a public http(s) address — re-enter it in Settings');
+    throw new Error('IronLog URL must be a public http(s) address: re-enter it in Settings');
   }
   return url.replace(/\/$/, ''); // strip trailing slash
 }
@@ -152,7 +152,7 @@ async function ironFetch(pid, path, retried = false, body = null) {
     if (shouldRetryIron(null, retried)) return again();  // timed out or refused — likely waking
     throw err;
   }
-  if (resp.status === 401) throw new Error('IronLog rejected the API key (401 Unauthorized) — check the key in Settings');
+  if (resp.status === 401) throw new Error('IronLog rejected the API key (401 Unauthorized): check the key in Settings');
   if (shouldRetryIron(resp.status, retried)) return again();
   if (!resp.ok) throw new Error(`IronLog returned ${resp.status} for ${path}`);
 

@@ -349,7 +349,7 @@ export function renderHistory(container) {
 
     if (mealData.sessions.length === 0) {
       const future = date > localDate();
-      const emptyText = viewed ? `Nothing logged` : (future ? 'Nothing planned yet — add a meal below to plan ahead' : 'No meals logged');
+      const emptyText = viewed ? `Nothing logged` : (future ? 'Nothing planned yet: add a meal below to plan ahead' : 'No meals logged');
       mealsCol.insertAdjacentHTML('beforeend', `<div class="empty-state" style="padding:20px 0"><div class="empty-icon">🍽</div><div class="empty-text">${emptyText}</div></div>`);
     } else if (viewed) {
       // Read-only: someone else's meals render as plain summary cards — no

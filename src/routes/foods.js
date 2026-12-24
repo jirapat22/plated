@@ -267,7 +267,7 @@ router.get('/search/remote', async (req, res) => {
     // Measured while auditing this: three consecutive 503s on an ordinary
     // query, then a 200. Retrying would have worked; nothing said to.
     if (!resp.ok) {
-      return res.status(503).json({ error: 'Open Food Facts is busy right now — try that again in a moment' });
+      return res.status(503).json({ error: 'Open Food Facts is busy right now: try that again in a moment' });
     }
     const data = await resp.json();
 
@@ -380,7 +380,7 @@ router.get('/barcode/:barcode', async (req, res) => {
   try {
     const { barcode } = req.params;
     if (!/^\d{8,14}$/.test(barcode)) {
-      return res.status(400).json({ error: 'Invalid barcode — must be 8–14 digits' });
+      return res.status(400).json({ error: 'Invalid barcode: must be 8–14 digits' });
     }
     const db = getDb();
     const ean13 = barcode.length === 12 ? '0' + barcode : barcode;
@@ -429,7 +429,7 @@ router.get('/barcode/:barcode', async (req, res) => {
     // with the barcode kept and this message shown, which is the same path a
     // genuinely unknown barcode already takes.
     const unusable = offUnusable(mapped);
-    if (unusable) return res.status(422).json({ error: `${unusable} — add it by hand from the label` });
+    if (unusable) return res.status(422).json({ error: `${unusable}: add it by hand from the label` });
     mapped.created_by_profile = req.profileId;   // whoever first scanned it
     const food = upsertFood(db, mapped);
     res.json({ food, source: from });

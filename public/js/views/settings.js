@@ -38,12 +38,12 @@ function ironlogModeNote(s) {
   const flag = s.tdee_includes_workouts;
   const [tone, body] = flag === '1'
     ? ['var(--text-muted)', `Your IronLog activity level <strong>already includes training</strong>, so a
-       workout is shown but not added — your eat target stays at your daily goal. To have sessions earn
+       workout is shown but not added: your eat target stays at your daily goal. To have sessions earn
        food back, set a baseline activity level in IronLog (what you burn on a non-training day).`]
     : flag === '0'
       ? ['var(--text-muted)', `Your IronLog activity level is a <strong>baseline without training</strong>,
          so each workout is added on top of your goal and raises your eat target for the day.`]
-      : ['var(--text-faint)', `Not synced yet — once IronLog answers, this says whether your workouts add to
+      : ['var(--text-faint)', `Not synced yet: once IronLog answers, this says whether your workouts add to
          your daily target or are already inside it.`];
   return `<div style="margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-2);
     border:1px solid var(--border);font-size:11px;line-height:1.5;color:${tone}">${body}</div>`;
@@ -84,7 +84,7 @@ export function renderSettings(container) {
       <!-- Profile — collapsed like every other section. Settings opens as a
            list of headings you scan, not a wall you scroll past. -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">👤</span>Profile</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Profile</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <label class="form-label">Display name</label>
           <input class="input" id="pf-name" value="${esc(prof.name)}" maxlength="24" style="margin-bottom:12px"/>
@@ -100,7 +100,7 @@ export function renderSettings(container) {
           <button class="btn btn-secondary btn-full" id="pf-logout-others" style="margin-top:8px;font-size:13px">Sign out other devices</button>
           <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.5">
             A login lasts 30 days. If someone learned your code, changing it now also
-            ends every other session — or use this to drop them without changing it.
+            ends every other session, or use this to drop them without changing it.
           </div>
           <div class="label" style="margin-top:14px">Signed in on</div>
           <div id="pf-sessions" style="margin-top:6px"></div>
@@ -117,7 +117,7 @@ export function renderSettings(container) {
            size and the three switches below are per profile, so a shared phone
            can be large for one person and normal for the other. -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">🎨</span>Appearance</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></span>Appearance</span><span class="sec-chevron">▾</span></div>
         <div class="settings-row">
           <span class="settings-row-label">Theme</span>
           <div style="display:flex;gap:6px" id="theme-switch">
@@ -140,7 +140,7 @@ export function renderSettings(container) {
           </div>
           <div style="font-size:11px;color:var(--text-faint);margin-top:8px;line-height:1.5">
             Grows text, buttons and rows together, so nothing crowds or clips.
-            Bigger sizes fit less on screen — you'll scroll more.
+            Bigger sizes fit less on screen: you'll scroll more.
           </div>
         </div>
 
@@ -151,7 +151,7 @@ export function renderSettings(container) {
 
       <!-- Connections -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">🔗</span>Connections</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Connections</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
             Connect with someone to view their Today and History from the History tab. Weight and Trends stay private either way. Share your code with them, or enter theirs below.
@@ -173,7 +173,7 @@ export function renderSettings(container) {
       ${prof.is_admin ? `
       <!-- Admin -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">🛡️</span>Admin · Profiles</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Admin · Profiles</span><span class="sec-chevron">▾</span></div>
         <div style="padding:8px 16px 14px" id="admin-list">
           <div class="skeleton skel-line" style="margin:8px 0"></div>
         </div>
@@ -182,7 +182,7 @@ export function renderSettings(container) {
       <div class="calm-head"><h2>Goals</h2></div>
       <!-- Phase Selector -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">🎯</span>Goal Phase</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>Goal Phase</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <!-- 1. Maintenance / TDEE — the basis everything is derived from -->
           <label class="form-label">① Maintenance (TDEE)</label>
@@ -202,7 +202,7 @@ export function renderSettings(container) {
             // is thin is how much of Trends' 28-day window was spent eating at
             // THIS goal. Say that instead.
             return `<div style="font-size:11px;margin:-2px 0 8px;color:${thin ? 'var(--warning)' : 'var(--text-faint)'}">
-              Set ${held === 0 ? 'today' : `${held} day${held === 1 ? '' : 's'} ago`}${thin ? ` — Trends' 28-day window is still mostly your previous goal` : ''}
+              Set ${held === 0 ? 'today' : `${held} day${held === 1 ? '' : 's'} ago`}${thin ? `: Trends' 28-day window is still mostly your previous goal` : ''}
             </div>`;
           })()}
           <div style="display:flex;gap:8px;margin-bottom:4px">
@@ -243,7 +243,7 @@ export function renderSettings(container) {
 
       <!-- Goals -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">🍎</span>Daily Goals</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="7" r="2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="17" r="2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Daily Goals</span><span class="sec-chevron">▾</span></div>
         <div class="settings-row">
           <span class="settings-row-label">Energy unit</span>
           <div style="display:flex;gap:6px">
@@ -291,22 +291,22 @@ export function renderSettings(container) {
           (() => {
             const { tdee, phase, deficit, surplus } = parsePhaseSettings(s);
             return phaseCalorieGoal(tdee, phase, deficit, surplus) != null
-              ? 'Energy is worked out in Goal Phase above — change your TDEE or your deficit to move it.' : '';
+              ? 'Energy is worked out in Goal Phase above: change your TDEE or your deficit to move it.' : '';
           })(),
           s.macro_mode === 'gkg'
-            ? 'Protein, carbs and fat come from your g/kg split above — they follow your weigh-ins, so they aren’t typed here. Fiber is yours to set.'
+            ? 'Protein, carbs and fat come from your g/kg split above: they follow your weigh-ins, so they aren’t typed here. Fiber is yours to set.'
             : 'These update automatically when you sync from IronLog.',
         ].filter(Boolean).join(' ')}</div>
       </div>
 
       <!-- IronLog -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">⚡</span>IronLog Integration</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 5 14h6l-1 8 9-12h-6l1-8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>IronLog Integration</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;line-height:1.5">
             Connecting IronLog pulls your workout burn, bodyweight and goals into Plated.
             Whether a workout is <em>added on top</em> of your daily target depends on your
-            IronLog activity level — see below. Optional — everything else works without it.<br><br>
+            IronLog activity level: see below. Optional: everything else works without it.<br><br>
             <strong>How to connect:</strong> in IronLog, go to <em>Settings → API Key</em>, tap Copy, then paste it below.
             The URL is your IronLog web address (e.g. https://ironlog-production-….up.railway.app). Each person uses their own IronLog key.
           </div>
@@ -327,10 +327,10 @@ export function renderSettings(container) {
       <div class="calm-head"><h2>App</h2></div>
       <!-- Ideas & Bugs — report to the team dashboard -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">💡</span>Ideas &amp; Bugs</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ideas &amp; Bugs</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
-            Report a bug or share an idea — sent to the team dashboard.
+            Report a bug or share an idea: sent to the team dashboard.
           </div>
           <div class="search-tabs" id="fb-type" style="padding:0;margin-bottom:10px">
             <button class="search-tab active" data-fb="bug_report">🐞 Bug</button>
@@ -344,7 +344,7 @@ export function renderSettings(container) {
 
       <!-- Export -->
       <div class="card sec collapsed" style="margin-bottom:12px;padding:0">
-        <div class="sec-head"><span class="sec-title"><span class="sec-ic">📦</span>Data &amp; Export</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Data &amp; Export</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <!-- Two of these used to read as the same offer: "report" and "export"
                both sound like "get my data out", and nothing said which file the
@@ -362,7 +362,7 @@ export function renderSettings(container) {
 
       <!-- Danger zone -->
       <div class="card sec collapsed" style="margin-bottom:20px;padding:0;border-color:rgba(255,107,107,.3)">
-        <div class="sec-head danger"><span class="sec-title"><span class="sec-ic">⚠️</span>Danger Zone</span><span class="sec-chevron">▾</span></div>
+        <div class="sec-head danger"><span class="sec-title"><span class="sec-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4l9 16H3L12 4Z M12 10v4M12 17v.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Danger Zone</span><span class="sec-chevron">▾</span></div>
         <div style="padding:14px 16px">
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
             Permanently deletes all logged meals, weight entries, and meal-prep batches. Your food database and goal settings are kept.
@@ -463,7 +463,7 @@ export function renderSettings(container) {
       try {
         const { connect_code } = await api.get('/api/connections/code');
         el.textContent = connect_code;
-      } catch { el.textContent = '—'; }
+      } catch { el.textContent = '–'; }
     }
     loadMyCode();
 
@@ -545,7 +545,7 @@ export function renderSettings(container) {
                 <span style="color:var(--text)">“${esc(r.stated_name || r.message)}”</span>
                 <span style="color:var(--text-faint)"> · ${esc((r.created_at || '').slice(0, 10))}</span>
               </div>`).join('')}
-            <div style="font-size:10px;color:var(--text-faint);margin-top:6px">Typed by whoever asked — unverified. Match it to a profile below yourself.</div>
+            <div style="font-size:10px;color:var(--text-faint);margin-top:6px">Typed by whoever asked: unverified. Match it to a profile below yourself.</div>
           </div>` : '') + profiles.map(p => `
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-soft)">
             <span style="display:flex;align-items:center;gap:8px">
@@ -816,7 +816,7 @@ export function renderSettings(container) {
           // silently zeroing carbs would look like a bug.
           const used = r.pG * 4 + r.fG * 9;
           total.textContent = used > cal
-            ? `Over by ${fmtE(used - cal)} ${unitLabel()} — no room for carbs`
+            ? `Over by ${fmtE(used - cal)} ${unitLabel()}: no room for carbs`
             : `Updates itself on every weigh-in`;
           total.style.color = used > cal ? 'var(--warning)' : 'var(--text-faint)';
         } else {
@@ -853,7 +853,7 @@ export function renderSettings(container) {
             const el = body.querySelector(`[data-key="${k}"]`);
             if (el && s[k] != null) el.value = s[k];
           });
-          showToast(`Macros set — ${s.protein_goal}g P · ${s.carb_goal}g C · ${s.fat_goal}g F`, 'success');
+          showToast(`Macros set: ${s.protein_goal}g P · ${s.carb_goal}g C · ${s.fat_goal}g F`, 'success');
           window.dispatchEvent(new CustomEvent('plated:settings-changed'));
           renderMacroSplit();
         } catch (err) {
@@ -908,9 +908,9 @@ export function renderSettings(container) {
           if (result.calorie_goal) {
             const calInput = body.querySelector('[data-key="calorie_goal"]');
             if (calInput) calInput.value = eIn(result.calorie_goal);
-            showToast(`Phase set to ${phase} — goal updated to ${fmtE(result.calorie_goal)} ${unitLabel()}`, 'success');
+            showToast(`Phase set to ${phase}: goal updated to ${fmtE(result.calorie_goal)} ${unitLabel()}`, 'success');
           } else {
-            showToast(`Phase set to ${phase} — set your TDEE to compute the goal`, 'info');
+            showToast(`Phase set to ${phase}: set your TDEE to compute the goal`, 'info');
           }
         } catch (err) {
           showToast(err.message, 'error');
@@ -933,7 +933,7 @@ export function renderSettings(container) {
       if (held != null && held < 28 && String(tdee) !== String(parseFloat(s.tdee) || '')) {
         const ok = await showConfirm({
           title: `You set this TDEE ${held === 0 ? 'today' : `${held} day${held === 1 ? '' : 's'} ago`}.`,
-          body: "Your weight history isn't the issue — Trends fits its rate over the last 28 days, "
+          body: "Your weight history isn't the issue: Trends fits its rate over the last 28 days, "
               + "so most of that window is still you eating at the OLD goal. It can't tell you "
               + 'whether this one works yet.',
           cta: 'Change it anyway',
@@ -978,7 +978,7 @@ export function renderSettings(container) {
         // IronLog is showing you, and looks like it got it wrong.
         if (u.calorie_goal_source === 'derived') {
           lines.push(`<span style="color:var(--text-muted);font-size:11px">…kept your ${u.phase || 'phase'} and deficit${
-            u.ironlog_calorie_goal ? ` — IronLog suggested ${fmtE(u.ironlog_calorie_goal)}` : ''}</span>`);
+            u.ironlog_calorie_goal ? `: IronLog suggested ${fmtE(u.ironlog_calorie_goal)}` : ''}</span>`);
         }
         if (u.protein_goal) lines.push(`Protein: ${u.protein_goal}g`);
         if (u.carb_goal)    lines.push(`Carbs: ${u.carb_goal}g`);
@@ -1087,7 +1087,7 @@ export function renderSettings(container) {
         status.textContent = '✓ Thanks! Your ' + (fbType === 'idea' ? 'idea' : 'bug report') + ' was sent.';
         showToast('Feedback sent', 'success');
       } catch {
-        status.textContent = 'Saved locally — will reach the team when back online.';
+        status.textContent = 'Saved locally: will reach the team when back online.';
       } finally {
         btn.disabled = false; btn.textContent = 'Send';
       }
@@ -1099,7 +1099,7 @@ export function renderSettings(container) {
         if (el) { el.value = eIn(kcal); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         // Deliberately fills the field without saving — the estimate is a
         // starting point, and Apply is what commits it to your calorie goal.
-        showToast(`Estimated ${fmtE(kcal)} ${unitLabel()} — tap Apply to use it`, 'info', { duration: 5000 });
+        showToast(`Estimated ${fmtE(kcal)} ${unitLabel()}: tap Apply to use it`, 'info', { duration: 5000 });
       });
     });
 
@@ -1216,7 +1216,7 @@ function openTdeeEstimator(s, onUse) {
       </div>
       <div style="padding:0 16px">
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5">
-          A starting figure from your size and how much you train. It's an average for people like you, not a measurement — Trends works out your real maintenance from your own intake and weight once you've logged a couple of weeks.
+          A starting figure from your size and how much you train. It's an average for people like you, not a measurement: Trends works out your real maintenance from your own intake and weight once you've logged a couple of weeks.
         </div>
 
         <div class="form-row" style="margin-bottom:12px">
@@ -1262,7 +1262,7 @@ function openTdeeEstimator(s, onUse) {
         <div id="te-result" class="phase-goal" style="margin-bottom:14px"></div>
         <button class="btn btn-primary btn-full" id="te-use" disabled>Use this figure</button>
         <div style="font-size:11px;color:var(--text-faint);margin:8px 0 4px;line-height:1.5">
-          It fills the Maintenance box — nothing changes until you tap Apply.
+          It fills the Maintenance box; nothing changes until you tap Apply.
         </div>
       </div>`;
 
@@ -1358,7 +1358,7 @@ function openReportSheet() {
         <button class="sheet-close" id="rp-close">✕</button>
       </div>
       <div style="padding:0 16px">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">A readable day-by-day breakdown of what you ate — meals, macros, and daily averages. Good for sharing with a doctor or coach.</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">A readable day-by-day breakdown of what you ate: meals, macros, and daily averages. Good for sharing with a doctor or coach.</div>
         <label class="form-label">Date range</label>
         <div id="rp-ranges" style="display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;-webkit-overflow-scrolling:touch">
           <button type="button" class="fs-chip rp-range active" data-range="7">Last 7 days</button>
@@ -1462,7 +1462,7 @@ function showIssuedCode(name, code) {
       <div style="padding:0 16px 20px;text-align:center">
         <div class="num" style="font-size:44px;font-weight:800;letter-spacing:.18em;color:var(--accent);margin:14px 0 6px;user-select:text;-webkit-user-select:text">${esc(code)}</div>
         <div style="font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:16px">
-          Tell ${esc(name)} this code — it's the only time it can be shown.
+          Tell ${esc(name)} this code: it's the only time it can be shown.
           Plated stores it scrambled, so nobody can look it up later, including you.
           They can change it themselves once they're in.
         </div>
@@ -1612,7 +1612,7 @@ function macroSplitBox(s) {
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:10px">
           <div class="form-label" style="margin:0">Macro targets</div>${tabs}
         </div>
-        <div style="font-size:11px;color:var(--warning)">Log a bodyweight first — g/kg targets need a weight to multiply.</div>
+        <div style="font-size:11px;color:var(--warning)">Log a bodyweight first: g/kg targets need a weight to multiply.</div>
       </div>`;
   }
 
@@ -1626,7 +1626,7 @@ function macroSplitBox(s) {
     head = `Multiples of your <strong style="color:var(--text)">${bw} kg</strong> 7-day trend weight. Carbs fill the rest of your ${fmtE(cal)} ${unitLabel()}.`;
     rows = splitRow('p', 'Protein', 'var(--protein)', pMul, pg, true, '×')
          + splitRow('f', 'Fat',     'var(--fat)',     fMul, fg, true, '×')
-         + splitRow('c', 'Carbs',   'var(--carbs)',   '—',  cg, false, '');
+         + splitRow('c', 'Carbs',   'var(--carbs)',   '–',  cg, false, '');
     foot = `Updates itself on every weigh-in`;
   } else {
     let pPct = Math.round((parseFloat(s.protein_goal) || 0) * 4 / cal * 100);
@@ -1635,7 +1635,7 @@ function macroSplitBox(s) {
     fPct = Math.max(0, Math.min(100 - pPct, fPct));
     const cPct = 100 - pPct - fPct;
     const g = (pct, kpg) => Math.round(cal * pct / 100 / kpg);
-    head = `Of your ${fmtE(cal)} ${unitLabel()} goal. Set protein &amp; fat — carbs fill the rest.`;
+    head = `Of your ${fmtE(cal)} ${unitLabel()} goal. Set protein &amp; fat: carbs fill the rest.`;
     rows = splitRow('p', 'Protein', 'var(--protein)', pPct, g(pPct, 4), true, '%')
          + splitRow('f', 'Fat',     'var(--fat)',     fPct, g(fPct, 9), true, '%')
          + splitRow('c', 'Carbs',   'var(--carbs)',   cPct, g(cPct, 4), false, '%');
@@ -1716,5 +1716,5 @@ function goalResult(s) {
     <div class="phase-goal-label">Your daily energy goal</div>
     <div class="phase-goal-num">${fmtE(goal)}<span> ${ul}</span></div>
     <div class="phase-goal-sub">${math}</div>
-    ${off ? `<div class="phase-goal-warn">Your phase math above works out to <strong>${fmtE(computed)} ${ul}</strong> — ${source} set ${fmtE(saved)} directly. Tap <strong>Apply</strong> next to Maintenance to switch to ${fmtE(computed)}.</div>` : ''}`;
+    ${off ? `<div class="phase-goal-warn">Your phase math above works out to <strong>${fmtE(computed)} ${ul}</strong>: ${source} set ${fmtE(saved)} directly. Tap <strong>Apply</strong> next to Maintenance to switch to ${fmtE(computed)}.</div>` : ''}`;
 }

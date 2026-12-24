@@ -58,7 +58,7 @@ function ensureScannerLib() {
 export async function openBarcodeScanner(onScan) {
   showToast('Starting camera…', 'info');
   if (!await ensureScannerLib()) {
-    showToast("Couldn't load the scanner — check your connection", 'error');
+    showToast("Couldn't load the scanner: check your connection", 'error');
     return;
   }
 
@@ -150,7 +150,7 @@ export async function openBarcodeScanner(onScan) {
         if (statusEl) {
           statusEl.innerHTML = `
             <span style="color:var(--warning)">Couldn't read that photo.</span><br/>
-            <span>Fill the frame with the barcode, hold steady, then retake — or enter it manually.</span>
+            <span>Fill the frame with the barcode, hold steady, then retake, or enter it manually.</span>
           `;
         }
       } finally {

@@ -184,7 +184,7 @@ router.post('/profiles', loginLimiter, createLimiter, async (req, res) => {
     // that code is in use — so it accrues toward the same limit.
     if (id == null) {
       res.locals.recordFailure?.();
-      return res.status(409).json({ error: 'That code is already taken — pick another' });
+      return res.status(409).json({ error: 'That code is already taken: pick another' });
     }
 
     const profile = db.prepare('SELECT * FROM profiles WHERE id = $id').get({ id });
@@ -434,7 +434,7 @@ router.delete('/me', requireProfile, (req, res) => {
     const others = db.prepare('SELECT COUNT(*) AS c FROM profiles WHERE id != $id').get({ id }).c;
     if (admins <= 1 && others > 0) {
       return res.status(400).json({
-        error: 'You are the only admin. Make someone else an admin first — otherwise nobody could ever reset a forgotten passcode.',
+        error: 'You are the only admin. Make someone else an admin first: otherwise nobody could ever reset a forgotten passcode.',
       });
     }
   }

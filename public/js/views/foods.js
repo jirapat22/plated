@@ -63,10 +63,10 @@ export function renderFoods(container) {
              A fresh profile tapped it and read "No foods found" with ~4,800
              seeded foods sitting right there. Cheapest honest fix: call it
              what it is; the search box above reaches everything. -->
-        <button class="search-tab active" data-tab="all">🕐 Recent</button>
-        <button class="search-tab" data-tab="favourites">★ Favourites</button>
-        <button class="search-tab" data-tab="batches">🍱 Batches</button>
-        <button class="search-tab" data-tab="presets">📋 Presets</button>
+        <button class="search-tab active" data-tab="all">Recent</button>
+        <button class="search-tab" data-tab="favourites">Favourites</button>
+        <button class="search-tab" data-tab="batches">Batches</button>
+        <button class="search-tab" data-tab="presets">Presets</button>
         <button class="search-tab" data-tab="custom">Custom</button>
         <button class="search-tab" data-tab="scanned">Scanned</button>
       </div>
@@ -134,7 +134,7 @@ export function renderFoods(container) {
       const blankRecent = currentTab === 'all' && !query.trim();
       list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div>
         <div class="empty-text">${blankRecent
-          ? 'Nothing logged yet<br><span style="font-size:12px;color:var(--text-faint)">Search above — thousands of foods are already in here</span>'
+          ? 'Nothing logged yet<br><span style="font-size:12px;color:var(--text-faint)">Search above: thousands of foods are already in here</span>'
           : 'No foods found'}</div></div>`;
       return;
     }

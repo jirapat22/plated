@@ -85,11 +85,11 @@ export function renderBatches(container, isCurrent = () => true) {
     container.innerHTML = `
       <div style="padding:0 16px 12px">
         <button class="btn btn-primary btn-full" id="new-batch">+ New meal-prep batch</button>
-        <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.5">Log everything you cooked, weigh the finished batch, then portion it out by weight — calories scale to what's left.</div>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.5">Log everything you cooked, weigh the finished batch, then portion it out by weight: calories scale to what's left.</div>
       </div>
       ${live.length ? live.map(b => batchCard(b, ul)).join('')
         : `<div class="empty-state"><div class="empty-icon">🍱</div><div class="empty-text">${done.length
-            ? 'Nothing on the go right now — your finished pots are below.'
+            ? 'Nothing on the go right now: your finished pots are below.'
             : 'No batches yet. Cook a big batch, save it once, then log portions by weight.'}</div></div>`}
       ${done.length ? `
       <details style="margin:16px 0 4px">
@@ -112,7 +112,7 @@ export function renderBatches(container, isCurrent = () => true) {
       btn.addEventListener('click', async () => {
         const l = findL(btn.dataset.loBin);
         if (!await showConfirm({ title: `Bin "${l?.name}"?`,
-          body: 'Nothing gets logged — this is for food you threw out.',
+          body: 'Nothing gets logged: this is for food you threw out.',
           cta: 'Bin it', danger: true })) return;
         try { await api.delete(`/api/leftovers/${btn.dataset.loBin}`); load(); }
         catch (err) { showToast(err.message, 'error'); }
@@ -207,7 +207,7 @@ export function renderBatches(container, isCurrent = () => true) {
             </div>
             <div style="display:flex;gap:8px;flex-shrink:0">
               <button data-lo-rename="${l.id}" title="Rename" style="color:var(--text-faint);font-size:13px">✏️</button>
-              <button data-lo-bin="${l.id}" title="Threw it out — logs nothing" style="color:var(--error);font-size:15px">🗑</button>
+              <button data-lo-bin="${l.id}" title="Threw it out: logs nothing" style="color:var(--error);font-size:15px">🗑</button>
             </div>
           </div>
           <button data-lo-log="${l.id}" class="btn btn-secondary btn-full" style="margin-top:10px">Log it</button>
@@ -253,10 +253,10 @@ export function renderBatches(container, isCurrent = () => true) {
           ${ingTxt ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">${ingTxt}</div>` : ''}
           ${over ? `
           <div style="font-size:13px;font-weight:700;color:var(--warning);margin-top:2px">
-            ⚖️ Over by ${g0(b.overdrawn_g)} g — needs fixing
+            ⚖️ Over by ${g0(b.overdrawn_g)} g: needs fixing
           </div>
           <div style="font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.45">
-            Your portions add up to ${g0(b.overdrawn_g)} g more than this ${g0(b.cooked_g)} g pot held, so one went in at the wrong weight. Tap ⚖️ Fix to say what is really left — or delete it if the pot is gone.
+            Your portions add up to ${g0(b.overdrawn_g)} g more than this ${g0(b.cooked_g)} g pot held, so one went in at the wrong weight. Tap ⚖️ Fix to say what is really left, or delete it if the pot is gone.
           </div>` : `
           <div class="water-bar-outer"><div class="water-bar-fill" style="width:${pct}%"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:6px">
@@ -415,7 +415,7 @@ function openAdjust(batch, onDone) {
       </div>
       <div style="padding:0 16px">
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;line-height:1.5">
-          <strong style="color:var(--text)">${esc(batch.name)}</strong> — use this if a portion went in at the wrong weight, or some got eaten without logging.
+          <strong style="color:var(--text)">${esc(batch.name)}</strong>: use this if a portion went in at the wrong weight, or some got eaten without logging.
         </div>
         <!-- Pat 09/12: he weighs every portion, so it's usually the pot's TOTAL that's off. Fixing it
              here keeps what's eaten the same, moves "left" by the same amount, and re-prices past portions. -->
@@ -525,14 +525,14 @@ export function openBuilder(onDone, batch = null) {
         <div id="b-list" style="margin:6px 0"></div>
         <div id="b-totals" style="font-size:12px;color:var(--accent);font-weight:600;margin:6px 0 10px"></div>
         <div id="b-search" style="margin-bottom:8px"></div>
-        <label class="form-label" style="margin-top:6px">Cooked weight — weigh the finished batch</label>
+        <label class="form-label" style="margin-top:6px">Cooked weight: weigh the finished batch</label>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
           <input class="input" id="b-cooked" type="text" inputmode="decimal" placeholder="e.g. 1300" style="flex:1"/>
           <span style="color:var(--text-muted)">g</span>
         </div>
         <div id="b-leftover"></div>
         ${isEdit ? `<div style="font-size:11px;color:var(--text-faint);margin-bottom:12px;line-height:1.5">
-          Portions you already logged keep the macros they were logged with — only future portions use the updated numbers.
+          Portions you already logged keep the macros they were logged with; only future portions use the updated numbers.
         </div>` : ''}
         <button class="btn btn-primary btn-full" id="b-save">${isEdit ? 'Save changes' : 'Save batch'}</button>
       </div>`;
@@ -555,7 +555,7 @@ export function openBuilder(onDone, batch = null) {
       // next thing you type is the weight.
       ingredients.push({ food_id: food.id, name: food.name, grams: 100, cal: food.calories_per_100g || 0 });
       renderList(ingredients.length - 1);
-      showToast(`${food.name} added — set the weight`, 'success');
+      showToast(`${food.name} added: set the weight`, 'success');
     }, { autofocus: false });   // the name field above keeps the caret
 
     const totalsEl = () => document.getElementById('b-totals');
@@ -628,7 +628,7 @@ export function openBuilder(onDone, batch = null) {
       const scaled = g0(batch.remaining_g * cooked / batch.cooked_g);
       const kept   = Math.min(g0(batch.remaining_g), g0(cooked));
       box.innerHTML = `
-        <label class="form-label">${g0(batch.cooked_g)} g → ${g0(cooked)} g. You have ${g0(batch.remaining_g)} g left — what's actually left now?</label>
+        <label class="form-label">${g0(batch.cooked_g)} g → ${g0(cooked)} g. You have ${g0(batch.remaining_g)} g left: what's actually left now?</label>
         <div style="display:flex;gap:6px;margin:8px 0 14px">
           <button type="button" class="fs-chip b-left-opt${leftoverMode === 'scale' ? ' active' : ''}" data-mode="scale" style="flex:1">${scaled} g<br><span style="font-size:10px;opacity:.75">same fraction left</span></button>
           <button type="button" class="fs-chip b-left-opt${leftoverMode === 'keep' ? ' active' : ''}" data-mode="keep" style="flex:1">${kept} g<br><span style="font-size:10px;opacity:.75">leave it as-is</span></button>
@@ -647,7 +647,7 @@ export function openBuilder(onDone, batch = null) {
       if (!ingredients.length) return showToast('Add at least one ingredient', 'error');
       if (!(cooked_g > 0)) return showToast('Enter the cooked weight', 'error');
       if (isEdit && ingredients.some(it => it.food_id == null)) {
-        return showToast("One ingredient can't be matched to a food — remove and re-add it", 'error');
+        return showToast("One ingredient can't be matched to a food: remove and re-add it", 'error');
       }
 
       const body = { name, cooked_g, items: ingredients.map(it => ({ food_id: it.food_id, quantity_g: it.grams })) };
@@ -771,7 +771,7 @@ export function openLeftoverLog(l, onDone, opts = {}) {
     const showRest = () => {
       const c = askedC();
       restEl.textContent = !(c > 0) ? ''
-        : c >= whole ? 'All of it — nothing goes back in the fridge.'
+        : c >= whole ? 'All of it; nothing goes back in the fridge.'
         : `${disp(whole - c)} ${unit} stays in the fridge.`;
     };
     amtEl.addEventListener('input', showRest);
@@ -818,7 +818,7 @@ export function openLeftoverLog(l, onDone, opts = {}) {
         hideSheet();
         const when = r.date === today ? '' : ` to ${r.date}`;
         showToast(r.partial
-          ? `Logged${when} — ${disp(whole - c)} ${unit} left`
+          ? `Logged${when}: ${disp(whole - c)} ${unit} left`
           : `${l.name} logged${when}`, 'success');
         onDone?.();
       } catch (err) {
@@ -907,7 +907,7 @@ export function openPortion(batch, onDone, opts = {}) {
         · <span style="color:var(--fat)">${g1(sc('fat'))}F</span>
         <div style="font-size:11px;font-weight:400;margin-top:3px;color:${over ? 'var(--warning)' : 'var(--text-faint)'}">
           ${over
-            ? `Only ${g0(batch.remaining_g)} g left — it'll log that instead`
+            ? `Only ${g0(batch.remaining_g)} g left: it'll log that instead`
             : `${g0(batch.remaining_g - g)} g will be left`}
         </div>`;
     };
@@ -923,7 +923,7 @@ export function openPortion(batch, onDone, opts = {}) {
     const mealSel = document.getElementById('p-meal');
     async function loadMeals() {
       if (!mealSel) return;
-      mealSel.innerHTML = `<option value="">New meal — ${esc(batch.name)}</option>`;
+      mealSel.innerHTML = `<option value="">New meal: ${esc(batch.name)}</option>`;
       try {
         const day = await api.get(`/api/meals/day/${selectedDate}`);
         for (const s of (day.sessions || [])) {

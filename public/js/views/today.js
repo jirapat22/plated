@@ -137,7 +137,7 @@ export function renderToday(container) {
       : `${Math.round(mins / 1440)}d ago`;
     const html = `<div id="stale-banner" style="margin:0 16px 10px;padding:8px 12px;border-radius:10px;
       background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--text-muted)">
-      Offline — showing what was saved ${ago}. New meals won't appear until you're back on.</div>`;
+      Offline: showing what was saved ${ago}. New meals won't appear until you're back on.</div>`;
     if (existing) existing.outerHTML = html;
     else container.insertAdjacentHTML('afterbegin', html);
   }
@@ -516,7 +516,7 @@ export function renderToday(container) {
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
           ${concerns.map(c => `<span class="concern-chip ${c.kind}">${c.kind === 'bad' ? '⚠ ' : ''}${esc(c.t)}</span>`).join('')}
         </div>
-        ${showNoCal ? `<div style="font-size:11px;color:var(--text-faint);margin-top:6px">${noCalNames.slice(0, 3).map(esc).join(', ')}${noCalNames.length > 3 ? ` +${noCalNames.length - 3}` : ''} — add calories in Foods (~${fmtE(missingKcalEst)} ${ul} uncounted).</div>` : ''}
+        ${showNoCal ? `<div style="font-size:11px;color:var(--text-faint);margin-top:6px">${noCalNames.slice(0, 3).map(esc).join(', ')}${noCalNames.length > 3 ? ` +${noCalNames.length - 3}` : ''}: add calories in Foods (~${fmtE(missingKcalEst)} ${ul} uncounted).</div>` : ''}
       </div>` : ''}
 
       <!-- "Did you forget to log?" check -->
@@ -525,8 +525,8 @@ export function renderToday(container) {
         <div class="logcheck-banner">
           <div class="logcheck-text">
             <div class="logcheck-title">${yStatus === LOG_STRONG ? '⚠️ Yesterday looks under-logged' : '🤔 Did you log everything yesterday?'}</div>
-            <div class="logcheck-sub">Only ${yRow.meal_count} meal${yRow.meal_count === 1 ? '' : 's'} · ${fmtE(yRow.calories)} ${ul} — that's low for your goal. Forgot something, or just a light day?</div>
-            <div style="font-size:11px;color:var(--text-faint);margin-top:4px;line-height:1.45">Leaving it alone is safe — an under-logged day stays out of your averages.</div>
+            <div class="logcheck-sub">Only ${yRow.meal_count} meal${yRow.meal_count === 1 ? '' : 's'} · ${fmtE(yRow.calories)} ${ul}: that's low for your goal. Forgot something, or just a light day?</div>
+            <div style="font-size:11px;color:var(--text-faint);margin-top:4px;line-height:1.45">Leaving it alone is safe: an under-logged day stays out of your averages.</div>
           </div>
           <div class="logcheck-actions">
             <button class="btn btn-secondary logcheck-add">Add a meal</button>
@@ -576,7 +576,7 @@ export function renderToday(container) {
               <div class="ring-wrap-relative">
                 ${calRingSvg(rightPct, 'workout', true, 0, false, hasWorkout ? 'earned' : '')}
                 <div class="ring-center">
-                  <div class="num ring-kcal-sm">${burnKnown ? `${fmtE(burned)} ${icon(ICON_FLAME, 12, -2)}` : '—'}</div>
+                  <div class="num ring-kcal-sm">${burnKnown ? `${fmtE(burned)} ${icon(ICON_FLAME, 12, -2)}` : '–'}</div>
                   <div class="ring-goal-sm">${!burnKnown ? 'not synced' : !hasWorkout ? 'rest day' : inTdee ? 'already counted' : 'burned'}</div>
                 </div>
               </div>
@@ -668,7 +668,7 @@ export function renderToday(container) {
             : ''}
           ${weightToggleHtml}
           <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:12px">
-            ${!todayWeight ? `<span style="font-size:11px;color:var(--warning);margin-right:auto;font-weight:600">Not weighed today — log it here</span>` : ''}
+            ${!todayWeight ? `<span style="font-size:11px;color:var(--warning);margin-right:auto;font-weight:600">Not weighed today: log it here</span>` : ''}
             <input id="wt-inline" type="text" inputmode="decimal" placeholder="kg"
               style="width:74px;height:40px;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface-2);border:1.5px solid ${todayWeight ? 'var(--border)' : 'var(--accent)'};border-radius:var(--radius-sm);color:var(--text);outline:none"/>
             <button id="wt-inline-save" class="btn btn-primary" style="height:40px;padding:0 14px;font-size:13px">${todayWeight ? 'Update' : 'Log'}</button>
@@ -677,7 +677,7 @@ export function renderToday(container) {
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
           <div style="min-width:0">
             <div class="calm-slim-t" style="display:flex;align-items:center;gap:8px"><span class="calm-ic">${icon(ICON_SCALE, 16)}</span>Bodyweight</div>
-            <div style="font-size:12px;color:var(--warning);margin-top:3px;font-weight:600">Not weighed today — log it here →</div>
+            <div style="font-size:12px;color:var(--warning);margin-top:3px;font-weight:600">Not weighed today: log it here →</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
             <input id="wt-inline" type="text" inputmode="decimal" placeholder="kg"
@@ -714,9 +714,9 @@ export function renderToday(container) {
               <span class="num">${fmtE(net)} ${ul}</span>
             </div>
             ${hasWorkout ? `<div style="font-size:11px;color:var(--text-faint);margin-top:8px;line-height:1.5;border-top:1px solid var(--border);padding-top:8px">${inTdee
-              ? `Your IronLog activity level already assumes regular training, so this burn is inside your ${fmtE(baseGoal)} ${ul} goal — it isn't added on top, or you'd be counting it twice.`
+              ? `Your IronLog activity level already assumes regular training, so this burn is inside your ${fmtE(baseGoal)} ${ul} goal: it isn't added on top, or you'd be counting it twice.`
               : `Added on top of your goal: your IronLog activity level is a baseline without training, so today's session really is extra.${estKcal > 0
-                  ? ` About ${fmtE(estKcal)} ${ul} of that is IronLog's estimate from how long ${estCount === 1 ? 'a session' : 'some sessions'} ran, not a measured figure — treat it as a rough number, and weigh it against how hard the session felt.`
+                  ? ` About ${fmtE(estKcal)} ${ul} of that is IronLog's estimate from how long ${estCount === 1 ? 'a session' : 'some sessions'} ran, not a measured figure: treat it as a rough number, and weigh it against how hard the session felt.`
                   : ''}`}</div>` : ''}
           </div>
         </div>
@@ -803,7 +803,7 @@ export function renderToday(container) {
       // and here it did it in one tap with no question and no way back.
       if (!await showConfirm({
         title: 'Count yesterday as a light day?',
-        body: `Its ${fmtE(yRow.calories)} ${ul} will then count toward your averages and your real maintenance estimate.\nIf a meal is just missing, cancel and use "Add a meal" instead — or leave it alone, which already keeps it out of those figures.`,
+        body: `Its ${fmtE(yRow.calories)} ${ul} will then count toward your averages and your real maintenance estimate.\nIf a meal is just missing, cancel and use "Add a meal" instead, or leave it alone, which already keeps it out of those figures.`,
         cta: 'Yes, I ate light',
       })) return;
       try {

@@ -42,8 +42,8 @@ const isCacheable = path => CACHEABLE.some(re => re.test(path));
 // matching, and a message that's safe to put straight into a toast.
 function offlineError(method) {
   const msg = method === 'GET'
-    ? "You're offline — can't load this right now."
-    : "You're offline — that didn't save. Try again once you're back on.";
+    ? "You're offline: can't load this right now."
+    : "You're offline: that didn't save. Try again once you're back on.";
   return Object.assign(new Error(msg), { status: 503, offline: true });
 }
 
@@ -56,7 +56,7 @@ function offlineError(method) {
 const UNREACHABLE = new Set([502, 503, 504]);
 function unreachableError(status) {
   return Object.assign(
-    new Error('The server is restarting — try again in a moment.'),
+    new Error('The server is restarting: try again in a moment.'),
     { status, unreachable: true },
   );
 }

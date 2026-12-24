@@ -316,7 +316,7 @@ function ensureOfflineBanner() {
   if (!offlineBanner) {
     offlineBanner = document.createElement('div');
     offlineBanner.className = 'offline-banner';
-    offlineBanner.textContent = 'You are offline — some features unavailable';
+    offlineBanner.textContent = 'You are offline: some features unavailable';
     document.body.prepend(offlineBanner);
   }
 }
@@ -546,7 +546,7 @@ function openForgotPasscode() {
   showPrompt({
     title: 'Request a reset',
     label: 'Your profile name, and anything that identifies you',
-    placeholder: 'e.g. Sam — the account I set up last Tuesday',
+    placeholder: 'e.g. Sam, the account I set up last Tuesday',
     cta: 'Send request',
     maxLength: 300,
   }, async text => {
@@ -555,12 +555,12 @@ function openForgotPasscode() {
     try {
       await submitReport({
         type: 'passcode_reset',
-        message: `Passcode reset requested — ${detail}`,
+        message: `Passcode reset requested: ${detail}`,
         context: { kind: 'passcode_reset', stated_name: detail, requested_at: new Date().toISOString() },
       });
-      showToast("Sent. The admin will get in touch — they can reset it for you.", 'success', { duration: 6000 });
+      showToast("Sent. The admin will get in touch and can reset it for you.", 'success', { duration: 6000 });
     } catch {
-      showToast("Saved — it'll send once you're back online.", 'info', { duration: 6000 });
+      showToast("Saved: it'll send once you're back online.", 'info', { duration: 6000 });
     }
   });
 }
@@ -585,7 +585,7 @@ async function submitLogin() {
     sub.textContent = err.status === 429
       ? err.message
       : String(err.message).toLowerCase().includes('no profile')
-        ? "That code isn't recognised — try again"
+        ? "That code isn't recognised: try again"
         : err.message;
     setDots(code.length, 'error');
     shakeDots();

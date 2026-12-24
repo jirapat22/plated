@@ -51,11 +51,11 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
            scroll "hid tabs off the right edge with nothing to hint they were
            there". -->
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-        <button class="fs-chip active" data-filter="recent">🕐 Recent</button>
-        <button class="fs-chip" data-filter="favourites">⭐ Favourites</button>
-        ${opts.onSelectBatch ? '<button class="fs-chip" data-filter="batches">🍱 Batches</button>' : ''}
-        ${opts.onSelectLeftover ? '<button class="fs-chip" data-filter="leftovers">🥡 Leftovers</button>' : ''}
-        ${opts.onSelectPreset ? '<button class="fs-chip" data-filter="presets">📋 Presets</button>' : ''}
+        <button class="fs-chip active" data-filter="recent">Recent</button>
+        <button class="fs-chip" data-filter="favourites">Favourites</button>
+        ${opts.onSelectBatch ? '<button class="fs-chip" data-filter="batches">Batches</button>' : ''}
+        ${opts.onSelectLeftover ? '<button class="fs-chip" data-filter="leftovers">Leftovers</button>' : ''}
+        ${opts.onSelectPreset ? '<button class="fs-chip" data-filter="presets">Presets</button>' : ''}
       </div>
     </div>
 
@@ -414,7 +414,7 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
     wrap.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span style="font-size:12px;font-weight:600;color:var(--text-muted)" id="qa-label">
-          ${pendingBarcode ? `Barcode ${esc(pendingBarcode)} not found — add it:` : prefill ? 'Not found — add it:' : 'Add a custom food:'}
+          ${pendingBarcode ? `Barcode ${esc(pendingBarcode)} not found. Add it:` : prefill ? 'Not found. Add it:' : 'Add a custom food:'}
         </span>
         <button id="qa-paste-btn" style="font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-dim);padding:3px 10px;border-radius:999px;border:1px solid rgba(200,184,255,.2)">
           📋 Paste label
@@ -425,7 +425,7 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
       <div id="qa-paste-area" style="display:none;margin-bottom:10px">
         <textarea id="qa-paste-input" placeholder="Paste the nutrition panel text here…"
           style="width:100%;height:100px;background:var(--surface-2);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:10px;font-size:12px;font-family:monospace;color:var(--text);resize:none;outline:none"></textarea>
-        <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Paste the full nutrition table — values auto-fill below</div>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Paste the full nutrition table: values auto-fill below</div>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -624,8 +624,8 @@ export function renderFoodSearch(container, onSelect, opts = {}) {
     pendingBarcode = opts.pendingBarcode;
     results.innerHTML = '';
     appendQuickAdd('');
-    if (opts.barcodeError) showToast(`${opts.barcodeError} — you can still add it by hand below`, 'error');
-    else showToast('Barcode not found — add it below to save it for next time', 'info');
+    if (opts.barcodeError) showToast(`${opts.barcodeError}: you can still add it by hand below`, 'error');
+    else showToast('Barcode not found: add it below to save it for next time', 'info');
   } else {
     // Focus only when this search IS the sheet. Embedded in the batch builder
     // or the preset builder it sits BELOW a name field, and grabbing focus

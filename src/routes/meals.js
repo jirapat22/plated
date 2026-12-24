@@ -104,7 +104,7 @@ router.get('/day/:date', (req, res) => {
   try {
     const { date } = req.params;
     if (!isRealDate(date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const pid = resolveViewedProfile(req, res);
     if (pid == null) return;
@@ -137,7 +137,7 @@ router.post('/log-status', (req, res) => {
   try {
     const { date, status } = req.body;
     if (!isRealDate(date || '')) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const db = getDb();
     if (status == null || status === '') {
@@ -246,7 +246,7 @@ router.patch('/sessions/:id', (req, res) => {
     // Validate before writing anything, so a bad date can't land after a
     // successful rename and leave half the edit applied.
     if (date && !isRealDate(date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     if (name?.trim()) {
       db.prepare('UPDATE meal_sessions SET name = $name WHERE id = $id AND profile_id = $pid')
@@ -283,7 +283,7 @@ router.post('/sessions', (req, res) => {
     // summary or export can ever reach again — invisible, undeletable, and
     // still counted by anything that aggregates without a date filter.
     if (req.body.date != null && !isRealDate(req.body.date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const date = req.body.date || todayLocal(tzFor(db, pid));
 
@@ -428,7 +428,7 @@ router.post('/entries/:id/leftover', (req, res) => {
     const today = todayLocal(tzFor(db, pid));
     const yesterday = new Date(Date.parse(today + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
     if (entry.date !== today && entry.date !== yesterday) {
-      return res.status(400).json({ error: "Leftovers can only be saved from today or yesterday — edit the entry instead" });
+      return res.status(400).json({ error: "Leftovers can only be saved from today or yesterday: edit the entry instead" });
     }
 
     // A Quick Log stores the calories you typed against a bookkeeping 100g, so
@@ -564,7 +564,7 @@ router.post('/sessions/:id/leftover', (req, res) => {
 
     const ate = parseFloat(req.body?.ate);
     if (!(ate > 0 && ate < 1)) {
-      return res.status(400).json({ error: 'ate must be between 0 and 1 — eating none of it means deleting the meal, and all of it means nothing is left' });
+      return res.status(400).json({ error: 'ate must be between 0 and 1: eating none of it means deleting the meal, and all of it means nothing is left' });
     }
 
     const entries = db.prepare('SELECT * FROM meal_entries WHERE meal_session_id = $s').all({ s: s.id });
@@ -751,7 +751,7 @@ router.post('/log', (req, res) => {
 
     const { food_id, quick, quantity_g, session_id, meal_name } = req.body || {};
     if (req.body.date != null && !isRealDate(req.body.date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     const date = req.body.date || todayLocal(tzFor(db, pid));
     const qty = parseFloat(quantity_g);
@@ -941,7 +941,7 @@ router.patch('/entries/:id', (req, res) => {
     const wantsResize = quantity_g !== undefined;
     const wantsMove   = meal_session_id !== undefined;
     if (!wantsResize && !wantsMove) {
-      return res.status(400).json({ error: 'Nothing to change — send quantity_g, meal_session_id, or both' });
+      return res.status(400).json({ error: 'Nothing to change: send quantity_g, meal_session_id, or both' });
     }
     if (wantsResize) {
       const editBad = qtyError(quantity_g);
@@ -971,7 +971,7 @@ router.patch('/entries/:id', (req, res) => {
     let macros = null;
     if (wantsResize) {
       const food = db.prepare('SELECT * FROM foods WHERE id = $id').get({ id: entry.food_id });
-      if (!food) return res.status(409).json({ error: "That food no longer exists — delete this entry and re-add it" });
+      if (!food) return res.status(409).json({ error: "That food no longer exists: delete this entry and re-add it" });
       macros = calcMacros(food, quantity_g);
     }
 

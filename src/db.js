@@ -6,7 +6,7 @@ const AUSNUT_FOODS = require('./ausnut-foods.json');
 let db;
 
 function getDb() {
-  if (!db) throw new Error('Database not initialized — call initDb() first');
+  if (!db) throw new Error('Database not initialized: call initDb() first');
   return db;
 }
 

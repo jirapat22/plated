@@ -363,7 +363,7 @@ async function undoMerge(undo, onDone) {
       throw new Error('None of those foods could be moved back');
     }
     showToast(landed < undo.entry_ids.length
-      ? `"${undo.name || 'Meal'}" partly put back — ${undo.entry_ids.length - landed} food(s) had already moved on`
+      ? `"${undo.name || 'Meal'}" partly put back: ${undo.entry_ids.length - landed} food(s) had already moved on`
       : `"${undo.name || 'Meal'}" put back`, 'info');
     onDone?.();
   } catch (err) { showToast(err.message, 'error'); }
@@ -384,7 +384,7 @@ async function undoMerge(undo, onDone) {
 export async function undoAteLight(date, onDone) {
   try {
     await api.post('/api/meals/log-status', { date, status: null });
-    showToast('Back to under-logged — it stays out of your averages', 'info');
+    showToast('Back to under-logged: it stays out of your averages', 'info');
     onDone?.();
   } catch (err) { showToast(err.message, 'error'); }
 }
@@ -446,7 +446,7 @@ export function openLeftover(entry, onDone) {
       // quarter of the meal.
       const c = canon(parseFloat(input.value));
       prev.textContent = !(c > 0) ? ''
-        : c >= whole ? "That's all of it — delete the entry instead."
+        : c >= whole ? "That's all of it: delete the entry instead."
         : `You ate ${disp(whole - c)} ${unit}, saving ${disp(c)} ${unit}.`;
     };
     input.addEventListener('input', upd);
@@ -458,7 +458,7 @@ export function openLeftover(entry, onDone) {
     document.getElementById('lo-save').addEventListener('click', async e => {
       const c = canon(parseFloat(input.value));
       if (!(c > 0))     return showToast(`Enter how much is left, in ${unit}`, 'error');
-      if (c >= whole)   return showToast("That's the whole thing — delete the entry instead", 'error');
+      if (c >= whole)   return showToast("That's the whole thing: delete the entry instead", 'error');
       const btn = e.currentTarget;
       btn.disabled = true; btn.textContent = 'Saving…';
       try {
@@ -620,7 +620,7 @@ export function openQuickLog(sessionId, onSuccess, viewDate) {
       </div>
       <div style="padding:0 16px">
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.5">
-          For meals out — enter rough calories from Google. Won't be saved to your food database.
+          For meals out: enter rough calories from Google. Won't be saved to your food database.
         </div>
         <div class="form-group">
           <label class="form-label">Meal description *</label>
@@ -636,7 +636,7 @@ export function openQuickLog(sessionId, onSuccess, viewDate) {
             </div>
           </div>
         </div>
-        <div class="label" style="margin-bottom:10px">Macros — optional</div>
+        <div class="label" style="margin-bottom:10px">Macros (optional)</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
           ${['pro','carb','fat'].map((id, i) => {
             const [label, color] = [['Protein','var(--protein)'],['Carbs','var(--carbs)'],['Fat','var(--fat)']][i];
@@ -723,7 +723,7 @@ export function openQuickLog(sessionId, onSuccess, viewDate) {
             try {
               await queueWrite(pid, '/api/meals/log', payload, clientId);
               hideSheet();
-              showToast('Saved — it\'ll sync when you\'re back on', 'success');
+              showToast('Saved: it\'ll sync when you\'re back on', 'success');
               onSuccess?.();
               return;
             } catch { /* can't store it either — report it below */ }
@@ -797,7 +797,7 @@ export function openEditEntry(entry, onSuccess, viewDate = null) {
       <div class="qty-food-name">${esc(entry.food_name)}</div>
       ${isQuick ? `
       <div style="padding:0 16px 12px;font-size:12px;color:var(--text-muted);line-height:1.5">
-        A Quick Log has no weight — its size is the calories you typed.
+        A Quick Log has no weight: its size is the calories you typed.
       </div>` : `
       <div style="display:flex;gap:6px;padding:4px 16px 12px;flex-wrap:wrap">
         <button class="qty-mode-btn active" data-mode="g">by weight</button>
@@ -845,7 +845,7 @@ export function openEditEntry(entry, onSuccess, viewDate = null) {
             <button type="button" class="eunit-btn" data-unit="kj">kJ</button>
           </div>
         </div>
-        <div class="label" style="margin-bottom:10px">Macros — optional</div>
+        <div class="label" style="margin-bottom:10px">Macros (optional)</div>
         <!-- margin-bottom, same 16px as the Quick Log sheet's copy of this grid. Pat's bug 20/11 ("meal
              button overlap"): without it the Meal chips below sat flush on the P/C/F boxes, 0px apart at
              100% and at 150% (measured), so the chips' and boxes' borders touched and read as one
@@ -1132,7 +1132,7 @@ function showQuantitySheet(food, sessionId, onSuccess, opts = {}) {
       <div class="qty-macros" id="qty-macros"></div>
       ${food.calories_per_100g == null ? `
       <div style="margin:0 16px 8px;padding:9px 12px;background:rgba(249,115,22,.10);border:1px solid rgba(249,115,22,.3);border-radius:8px;font-size:12px;color:var(--alert);line-height:1.4">
-        ⚠ This food has no calorie data — it'll log as <strong>0 ${ul}</strong> and won't count toward your goal. Add calories in the Foods tab (search it → Edit) first.
+        ⚠ This food has no calorie data: it'll log as <strong>0 ${ul}</strong> and won't count toward your goal. Add calories in the Foods tab (search it → Edit) first.
       </div>` : ''}
       <div class="qty-confirm">
         <button class="btn btn-primary btn-full" id="qty-confirm-btn">Add to Meal</button>
@@ -1685,7 +1685,7 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
     // one on screen.
     const dropped = (session.entries || []).length - usable.length;
     if (dropped) {
-      showToast(`${dropped} item${dropped === 1 ? '' : 's'} left out — Quick Logs, batch portions and leftovers are one-offs, not foods`, 'info', { duration: 5000 });
+      showToast(`${dropped} item${dropped === 1 ? '' : 's'} left out: Quick Logs, batch portions and leftovers are one-offs, not foods`, 'info', { duration: 5000 });
     }
     savePresetFrom('meal', session.name || 'Saved meal', items);
   });

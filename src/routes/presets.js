@@ -178,11 +178,11 @@ router.post('/:id/log', (req, res) => {
     const preset = readPreset(db, pid, parseInt(req.params.id));
     if (!preset) return res.status(404).json({ error: 'Preset not found' });
     if (preset.kind !== 'meal') {
-      return res.status(400).json({ error: 'That is a batch recipe — use it from the batch builder' });
+      return res.status(400).json({ error: 'That is a batch recipe: use it from the batch builder' });
     }
     const date = isRealDate(req.body?.date || '') ? req.body.date : todayLocal(tzFor(db, pid));
     if (req.body?.date && !isRealDate(req.body.date)) {
-      return res.status(400).json({ error: 'Not a real date — use YYYY-MM-DD' });
+      return res.status(400).json({ error: 'Not a real date: use YYYY-MM-DD' });
     }
     // Adjusted quantities are matched to the preset's own rows by food, so a
     // body naming a food the preset does not hold cannot smuggle in an extra.

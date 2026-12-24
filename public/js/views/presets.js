@@ -98,7 +98,7 @@ export function renderPresets(container, isCurrent = () => true) {
       <div style="padding:0 16px 12px">
         <button class="btn btn-primary btn-full" id="pr-new">+ New preset</button>
         <div style="font-size:11px;color:var(--text-faint);margin-top:6px;line-height:1.5">
-          A recipe you cook again, or a set of foods you eat together. Using one fills everything in — nothing is logged until you confirm.
+          A recipe you cook again, or a set of foods you eat together. Using one fills everything in; nothing is logged until you confirm.
         </div>
       </div>
       ${presets.length
@@ -183,7 +183,7 @@ export function openPresetLog(preset, onDone, opts = {}) {
         <div class="search-tabs" style="padding:0;margin-bottom:12px">
           ${days.map(d => `<button type="button" class="fs-chip pl-day${d === want ? ' active' : ''}" data-date="${d}" style="flex-shrink:0">${dayLabel(d)}</button>`).join('')}
         </div>
-        <label class="form-label">Weights — change any of them just this once</label>
+        <label class="form-label">Weights: change any of them just this once</label>
         <div id="pl-list" style="margin:6px 0 4px"></div>
         <div id="pl-total" style="font-size:12px;color:var(--accent);font-weight:600;margin:6px 0 14px"></div>
         <button class="btn btn-primary btn-full" id="pl-go">Log it</button>
@@ -277,7 +277,7 @@ function openPresetBuilder(onDone) {
 
     const hint = () => {
       document.getElementById('pb-hint').textContent = kind === 'batch'
-        ? 'A recipe: the ingredients you cook. Using it opens the batch builder — you weigh the finished batch then.'
+        ? 'A recipe: the ingredients you cook. Using it opens the batch builder: you weigh the finished batch then.'
         : 'A meal: foods you eat together. Using it fills in these weights and lands them on a day.';
     };
     hint();
@@ -293,7 +293,7 @@ function openPresetBuilder(onDone) {
     renderFoodSearch(document.getElementById('pb-search'), food => {
       items.push({ food_id: food.id, name: food.name, grams: 100, cal: food.calories_per_100g ?? null });
       draw();
-      showToast(`${food.name} added — set the weight`, 'success');
+      showToast(`${food.name} added: set the weight`, 'success');
     }, { autofocus: false });   // the name field above keeps the caret
 
     function draw() {

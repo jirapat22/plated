@@ -2165,6 +2165,7 @@ canvas { max-width: 100%; }
 }
 .settings-view .sec-head.danger { color: var(--error); }
 .sec-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sec-head.danger .sec-ic { color: var(--error); }
 .sec-ic {
   width: 32px; height: 32px;
   border-radius: 10px;
@@ -2172,6 +2173,9 @@ canvas { max-width: 100%; }
   display: grid;
   place-items: center;
   font-size: 15px;
+  /* Line icons since 25/12/2026 (were emoji): one stroke style, matching the
+     nav bar, and they take the theme's colour instead of their own. */
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 .settings-view .settings-row { border-bottom-color: var(--border-soft); }
