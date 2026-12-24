@@ -1508,12 +1508,11 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
           style="font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-dim);padding:3px 9px;border-radius:999px;border:1px solid rgba(200,184,255,.2);white-space:nowrap">
           → Today
         </button>` : ''}
-        <button class="session-more-btn" title="More" style="color:var(--text-faint);padding:4px 6px;font-size:16px;line-height:1">⋮</button>
-        <button class="session-del-btn" title="Delete" style="color:var(--text-faint);padding:4px">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
+        <!-- Delete moved into this menu (25/12/2026). An ✕ in the top-right
+             corner of every meal is the hardest spot to reach one-handed and
+             the easiest to hit by accident; it now sits last in the menu,
+             in red, behind the same confirm. -->
+        <button class="session-more-btn" title="More" aria-label="Meal options" style="color:var(--text-faint);padding:4px 6px;font-size:16px;line-height:1">⋮</button>
       </div>
     </div>
     <!-- An expanding row, not a floating dropdown. .meal-session is
@@ -1529,6 +1528,7 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
       <button class="sm-move" style="display:block;width:100%;text-align:left;padding:12px 16px;font-size:13px;color:var(--text)">Move to another day</button>
       <button class="sm-copy" style="display:block;width:100%;text-align:left;padding:12px 16px;font-size:13px;color:var(--text)">Copy to…</button>
       <button class="sm-preset" style="display:block;width:100%;text-align:left;padding:12px 16px;font-size:13px;color:var(--text)">⭐ Save as a preset</button>
+      <button class="session-del-btn" style="display:block;width:100%;text-align:left;padding:12px 16px;font-size:13px;color:var(--error);border-top:1px solid var(--border)">Delete meal</button>
     </div>
   `;
 
@@ -1691,6 +1691,7 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
   });
   menu.querySelector('.sm-left')?.addEventListener('click', () => { closeMenu(); openMealLeftover(session, onDone); });
   sessionEl.querySelector('.session-del-btn').addEventListener('click', async () => {
+    closeMenu();
     // showConfirm, not window.confirm — a suppressed system dialog returns
     // false, and this is the ONLY way to delete a meal, so the feature would
     // simply stop existing with no feedback at all.

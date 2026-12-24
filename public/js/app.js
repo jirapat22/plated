@@ -105,6 +105,51 @@ export function hideSheet() {
   }, 300);
 }
 
+// ─── Swipe a sheet down to close it ─────────────────────────
+// One-thumb use (Pat, 25/12/2026). The only ways out of a sheet were its ✕ in
+// the top corner and the dimmed strip above it, which are the two hardest
+// spots to reach holding a phone in one hand. Every sheet already drew a grab
+// handle; now it works. Dragging starts on the handle bar or the sheet's
+// header row (never on a button or field in it), the sheet follows the
+// finger, and a pull of 100px, or a quick flick, closes it through the normal
+// hideSheet(). Anything shorter springs back.
+// Listeners go on document, not the sheet, for the reason log.js's drag
+// learned the hard way: a listener whose element can be replaced mid-gesture
+// never sees the pointerup.
+function setupSheetSwipe() {
+  const sheet = document.getElementById('sheet');
+  if (!sheet) return;
+  sheet.addEventListener('pointerdown', down => {
+    if (!sheet.classList.contains('open')) return;
+    if (!down.target.closest('.sheet-handle-bar, .sheet-header')) return;
+    if (down.target.closest('button, input, select, textarea, a, label')) return;
+    if (down.pointerType === 'mouse' && down.button !== 0) return;
+    const y0 = down.clientY, t0 = performance.now();
+    let dy = 0;
+    sheet.style.transition = 'none';
+    const move = e => {
+      if (e.pointerId !== down.pointerId) return;
+      dy = Math.max(0, e.clientY - y0);          // down only: up does nothing
+      sheet.style.transform = `translateY(${dy}px)`;
+    };
+    const up = e => {
+      if (e.pointerId !== down.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      const speed = dy / Math.max(1, performance.now() - t0);   // px per ms
+      // Transition back on BEFORE the inline transform is dropped, so the
+      // sheet glides from where the finger left it (to closed, or back up).
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      if (dy > 100 || (dy > 30 && speed > 0.5)) hideSheet();
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
+}
+
 // ─── Text prompt sheet ──────────────────────────────────────
 // A themed stand-in for window.prompt(), which in an installed PWA renders as
 // a bare system dialog dropped into an otherwise fully custom UI (and on iOS
@@ -669,6 +714,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 setupNumpad();
 setupCreate();
 setupRefresh();
+setupSheetSwipe();
 
 // ─── Pull-to-refresh + auto refresh (Pat's note 06/12/2026) ──────────
 // Meals land from elsewhere (I.O., Ironlog, another device) and the installed

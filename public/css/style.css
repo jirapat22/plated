@@ -745,10 +745,12 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-/* The meal's ⋮ and × were about 20px wide: easy to miss with a thumb. 36px is still compact. */
-.session-more-btn, .session-del-btn {
-  min-width: 36px;
-  min-height: 36px;
+/* The meal's ⋮ was about 20px wide: easy to miss with a thumb. 44px since the
+   one-thumb pass (25/12/2026), the size Apple and the brief both ask for.
+   Delete now lives in its menu, so only the one button needs it. */
+.session-more-btn {
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -903,7 +905,12 @@ canvas { max-width: 100%; }
 .sheet.open { transform: translateY(0); }
 
 .sheet-handle-bar {
-  padding: 12px 0 4px;
+  /* Taller than it looks: it is the grab area for swipe-to-close
+     (setupSheetSwipe in app.js). touch-action none so the browser hands the
+     drag to us instead of trying to scroll. */
+  padding: 12px 0 10px;
+  touch-action: none;
+  cursor: grab;
   display: flex;
   justify-content: center;
   flex-shrink: 0;
@@ -923,6 +930,8 @@ canvas { max-width: 100%; }
 .sheet-content::-webkit-scrollbar { display: none; }
 
 .sheet-header {
+  /* Also a swipe-to-close grab area (setupSheetSwipe in app.js). */
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
