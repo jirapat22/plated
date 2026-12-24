@@ -427,7 +427,10 @@ export function renderToday(container) {
     const proteinShort = Math.round(proteinFloor - t.protein);
     const concerns = [];
     if (showNoCal)        concerns.push({ t: `${noCalNames.length} food${noCalNames.length === 1 ? '' : 's'} no calories`, kind: 'bad' });
-    if (eaten > combined) concerns.push({ t: `+${fmtE(eaten - combined)} ${ul} over`, kind: 'warn' });
+    // Past the same ±50 band the ring uses for "goal hit". At any amount over,
+    // 14 kcal past the goal showed "+14 kcal over" in this chip directly above
+    // a ring saying "✓ goal hit": two verdicts on one number.
+    if (eaten - combined > 50) concerns.push({ t: `+${fmtE(eaten - combined)} ${ul} over`, kind: 'warn' });
     if (lateInDay && eaten > 0 && proteinShort >= 10) {
       concerns.push({ t: proteinFloor < goals.protein ? `Protein ${proteinShort}g to min` : `Protein ${proteinShort}g short`, kind: 'warn' });
     }

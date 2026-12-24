@@ -36,6 +36,13 @@ export function nextMealHint({ hour, eaten, budget, proteinEaten, proteinGoal, f
 
   const left = budget - eaten;
   const e = n => `${fmt(n)} ${unit}`;
+  // "About" figures round in the unit on SCREEN, not in kcal: 500 kcal is
+  // 2,092 kJ, and "about 2092 kJ" claims the precision the rounding was there
+  // to remove. Exact figures (the "over by") stay exact.
+  const eAbout = n => {
+    const shown = Number(fmt(about(n)));
+    return Number.isFinite(shown) ? `${Math.max(50, Math.round(shown / 50) * 50)} ${unit}` : e(about(n));
+  };
 
   // Calories first. Within 50 either way counts as landed, the same band the
   // ring's "goal hit" hint uses, so the two never disagree.
@@ -46,18 +53,18 @@ export function nextMealHint({ hour, eaten, budget, proteinEaten, proteinGoal, f
   } else if (left <= 50) {
     kcalPart = 'On target. Nothing more needed today.';
   } else if (left <= 200) {
-    kcalPart = `About ${e(about(left))} left: a small snack at most.`;
+    kcalPart = `About ${eAbout(left)} left: a small snack at most.`;
   } else if (hour < 11) {
     // Morning: the rest of the budget has lunch AND dinner in it, so lunch
     // gets a share, not the lot. 45% leaves dinner the bigger half, which is
     // how most days are actually eaten.
-    kcalPart = `Lunch: around ${e(about(left * 0.45))} leaves room for dinner.`;
+    kcalPart = `Lunch: around ${eAbout(left * 0.45)} leaves room for dinner.`;
   } else if (hour < 15) {
-    kcalPart = `Snacks and dinner: about ${e(about(left))} left.`;
+    kcalPart = `Snacks and dinner: about ${eAbout(left)} left.`;
   } else if (hour < 21) {
-    kcalPart = `Dinner: about ${e(about(left))} fits.`;
+    kcalPart = `Dinner: about ${eAbout(left)} fits.`;
   } else {
-    kcalPart = `About ${e(about(left))} left tonight.`;
+    kcalPart = `About ${eAbout(left)} left tonight.`;
   }
 
   // Protein second, and only when there is a goal to measure against. It is

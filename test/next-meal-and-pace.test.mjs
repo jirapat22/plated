@@ -61,6 +61,12 @@ test('next meal: never writes an em dash', () => {
   }
 });
 
+test('next meal: kJ users get a round kJ figure, not a converted kcal one', () => {
+  const kj = { ...base, fmt: n => String(Math.round(n * 4.184)), unit: 'kJ' };
+  // 502 kcal left rounds to 500 kcal = 2092 kJ, shown as about 2100 kJ.
+  assert.match(nextMealHint({ ...kj, hour: 18, eaten: 1598, proteinEaten: 130 }), /^Dinner: about 2100 kJ fits\./);
+});
+
 // ── weight pace ──
 const today = '2026-12-25';
 const series = (days, start, perDay) => days.map(d => {

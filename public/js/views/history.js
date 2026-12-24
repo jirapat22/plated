@@ -306,11 +306,26 @@ export function renderHistory(container) {
             <div class="hist-sub">${viewed ? ul : `of ${fmtE(goals.cal)} ${ul}`}</div>
             ${!viewed && goalIsHistoric ? `<div style="font-size:10px;color:var(--text-faint);margin-top:2px">your goal at the time</div>` : ''}
           </div>
+          ${/* Your own day: where it landed against the goal, which the card did
+               not say anywhere. It used to list the grams ("169.6g protein")
+               right above the macro bars that show the same three numbers
+               rounded ("170 / 150g"): the same fact twice, disagreeing by a
+               decimal. Same ±50 band as Today's ring, so a day Today called
+               "goal hit" is not called "14 over" here.
+               A friend's day keeps the grams: there are no bars there, because
+               their goals stay private, so the grams are the only macros shown. */
+            !viewed && goals.cal > 0 ? (() => {
+              const diff = t.calories - goals.cal;
+              const [txt, col] = Math.abs(diff) <= 50 ? ['goal hit', 'var(--success)']
+                : diff > 0 ? [`${fmtE(diff)} ${ul} over`, 'var(--over)']
+                : [`${fmtE(-diff)} ${ul} under`, 'var(--text-muted)'];
+              return `<div class="num hist-landed" style="color:${col}">${tp.calories && diff < 0 ? 'at least ' : ''}${txt}</div>`;
+            })() : `
           <div class="hist-grams">
-            <div class="num" style="color:var(--protein)">${t.protein.toFixed(1)}${tp.protein ? '+' : ''}g protein</div>
-            <div class="num" style="color:var(--carbs)">${t.carbs.toFixed(1)}${tp.carbs ? '+' : ''}g carbs</div>
-            <div class="num" style="color:var(--fat)">${t.fat.toFixed(1)}${tp.fat ? '+' : ''}g fat</div>
-          </div>
+            <div class="num" style="color:var(--protein)">${Math.round(t.protein)}${tp.protein ? '+' : ''}g protein</div>
+            <div class="num" style="color:var(--carbs)">${Math.round(t.carbs)}${tp.carbs ? '+' : ''}g carbs</div>
+            <div class="num" style="color:var(--fat)">${Math.round(t.fat)}${tp.fat ? '+' : ''}g fat</div>
+          </div>`}
         </div>`}
         ${viewed ? `<div style="font-size:11px;color:var(--text-faint);margin-top:10px">Totals shown, not compared to a goal: goals stay private</div>` : ''}
         ${dayWeight ? `

@@ -2174,6 +2174,7 @@ canvas { max-width: 100%; }
 }
 .settings-view .sec-head.danger { color: var(--error); }
 .sec-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hist-landed { font-size: 15px; font-weight: 700; text-align: right; align-self: center; }
 .sec-head.danger .sec-ic { color: var(--error); }
 .sec-ic {
   width: 32px; height: 32px;

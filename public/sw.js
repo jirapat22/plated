@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plated-v305';
+const CACHE_NAME = 'plated-v306';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
