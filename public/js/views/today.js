@@ -419,7 +419,11 @@ export function renderToday(container) {
     if (lateInDay && eaten > 0 && proteinShort >= 10) {
       concerns.push({ t: proteinFloor < goals.protein ? `Protein ${proteinShort}g to min` : `Protein ${proteinShort}g short`, kind: 'warn' });
     }
-    const showConcernRow = concerns.length > 0 || eaten > 0;
+    // Only when there IS something. A green "Nothing to flag" chip on every
+    // normal day was a badge that said nothing, sitting between the title and
+    // the ring; silence is the all-clear. showNoCal still rides along, since it
+    // lives in the same block.
+    const showConcernRow = concerns.length > 0 || showNoCal;
 
     // IronLog summary for the collapsed row.
     // This used to recompute its own target as tdee − deficit, which put a
@@ -490,9 +494,7 @@ export function renderToday(container) {
       ${showConcernRow ? `
       <div style="padding:0 16px 6px">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          ${concerns.length
-            ? concerns.map(c => `<span class="concern-chip ${c.kind}">${c.kind === 'bad' ? '⚠ ' : ''}${esc(c.t)}</span>`).join('')
-            : `<span class="concern-chip good">✓ Nothing to flag</span>`}
+          ${concerns.map(c => `<span class="concern-chip ${c.kind}">${c.kind === 'bad' ? '⚠ ' : ''}${esc(c.t)}</span>`).join('')}
         </div>
         ${showNoCal ? `<div style="font-size:11px;color:var(--text-faint);margin-top:6px">${noCalNames.slice(0, 3).map(esc).join(', ')}${noCalNames.length > 3 ? ` +${noCalNames.length - 3}` : ''} — add calories in Foods (~${fmtE(missingKcalEst)} ${ul} uncounted).</div>` : ''}
       </div>` : ''}

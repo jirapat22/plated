@@ -1283,7 +1283,7 @@ function makeEntryDraggable(entryEl, entry, onDone) {
   entryEl.addEventListener('pointerdown', down => {
     // The row's own buttons keep their taps — 🥡, ⧉, ✏️ and × are all inside
     // it, and a drag that swallowed those would trade one annoyance for four.
-    if (down.target.closest('button')) return;
+    if (down.target.closest('button:not(.meal-entry-main)')) return;
     if (dragActive) return;                           // one at a time
     if (down.pointerType === 'mouse' && down.button !== 0) return;
 
@@ -1378,6 +1378,12 @@ function makeEntryDraggable(entryEl, entry, onDone) {
       const targetName = card?.dataset.sessionName || 'Meal';
       const wasArmed = armed;
       teardown();
+      // Tell the row's click handler this was a drag, not a tap. Cleared on a
+      // timer as well, in case no click follows (dropped outside the window).
+      if (wasArmed) {
+        entryEl.dataset.justDragged = '1';
+        setTimeout(() => { delete entryEl.dataset.justDragged; }, 400);
+      }
       if (!wasArmed || !targetId) return;               // a tap, or dropped on nothing
 
       const from = entry.meal_session_id;
@@ -1414,6 +1420,45 @@ function makeEntryDraggable(entryEl, entry, onDone) {
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', cancel);
+  });
+}
+
+// ── One food's actions ─────────────────────────────────────────────────────
+// The sheet a tap on a logged food opens. Same four actions the row used to
+// carry as round emoji buttons, in the same order of how often they are used.
+// Delete is last and set apart, so a thumb aiming for Edit cannot land on it.
+const ICON_EDIT  = '<path d="M4 20h4L19 9l-4-4L4 16v4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
+const ICON_COPY  = '<rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" stroke="currentColor" stroke-width="1.7"/>';
+const ICON_BOX   = '<path d="M4 9h16l-1.5 10.5a1 1 0 0 1-1 .5h-11a1 1 0 0 1-1-.5L4 9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9l1-4h6l1 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
+const ICON_TRASH = '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+const sheetIcon = path => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">${path}</svg>`;
+
+function openEntryActions(entry, { canLeftover, kcalText }, act) {
+  showSheet(content => {
+    content.innerHTML = `
+      <div class="sheet-header">
+        <span class="sheet-title" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(entry.food_name)}</span>
+        <button class="sheet-close" id="ea-close" aria-label="Close">✕</button>
+      </div>
+      <div style="padding:0 16px 4px;font-size:13px;color:var(--text-muted)" class="num">
+        ${entry.food_source === 'quick' ? 'Quick log' : `${fmt(entry.quantity_g)}g`} · ${kcalText}
+      </div>
+      <div class="action-list">
+        <button type="button" class="action-row" data-act="edit">${sheetIcon(ICON_EDIT)} Change amount</button>
+        ${canLeftover ? `<button type="button" class="action-row" data-act="leftover">${sheetIcon(ICON_BOX)} Didn't finish it, save the rest</button>` : ''}
+        <button type="button" class="action-row" data-act="copy">${sheetIcon(ICON_COPY)} Copy to another meal or day</button>
+        <button type="button" class="action-row danger" data-act="del">${sheetIcon(ICON_TRASH)} Delete</button>
+      </div>
+    `;
+    content.querySelector('#ea-close').addEventListener('click', hideSheet);
+    content.querySelectorAll('.action-row').forEach(b => b.addEventListener('click', () => {
+      const which = b.dataset.act;
+      // Edit, copy and leftover open their own sheet, which replaces this one
+      // in place (showSheet cancels a pending close). Delete has no sheet of
+      // its own, so this one closes first and the Undo toast takes over.
+      if (which === 'del') hideSheet();
+      ({ edit: act.edit, copy: act.copy, leftover: act.leftover, del: act.del })[which]?.();
+    }));
   });
 }
 
@@ -1499,38 +1544,44 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
     const canLeftover = viewDate === localDate() || viewDate === addDaysIso(localDate(), -1);
     const entryEl = document.createElement('div');
     entryEl.className = 'meal-entry';
+    // One tappable row instead of four round buttons (🥡 ⧉ ✏️ ×) on every food.
+    // Those buttons took ~132px of each row at Normal text and ~198px at
+    // Largest, which is why the name had to wrap and clamp; on a computer a
+    // two-meal day showed twenty of them. Tapping the row now opens one small
+    // sheet with the same four actions, so nothing is lost, the name gets the
+    // room back, and Delete is no longer a red target next to Edit.
+    // A <button> so it is reachable by keyboard and announced as one; spans
+    // inside it (not divs) because a button may only hold phrasing content.
+    const kcalText = `${fmtE(entry.calories)} ${unitLabel()}`;
     entryEl.innerHTML = `
-      <div style="font-size:20px;flex-shrink:0;width:30px;text-align:center">${getFoodIcon(entry.food_name)}</div>
-      <div class="meal-entry-info">
-        <div class="meal-entry-name">${esc(entry.food_name)}</div>
-        <div class="meal-entry-sub">${isQuick
-          ? '<span style="color:var(--text-faint)">⚡ quick</span>'
-          : `<span style="color:var(--text)">${fmt(entry.quantity_g)}g</span>`} <span style="color:var(--text-faint)">·</span>
-          <span style="color:var(--protein)">${fmt(entry.protein)}P</span>
-          <span style="color:var(--carbs)">${fmt(entry.carbs)}C</span>
-          <span style="color:var(--fat)">${fmt(entry.fat)}F</span>
-        </div>
-      </div>
-      <div class="meal-entry-kcal">${fmtE(entry.calories)}</div>
-      <div class="meal-entry-actions">
-        ${canLeftover ? `<button class="entry-left-btn" title="Didn't finish it — save the rest" style="width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:13px">🥡</button>` : ''}
-        <button class="entry-copy-btn" title="Copy to…" style="width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:13px">⧉</button>
-        <button class="entry-edit-btn" title="Edit" style="width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:12px">✏️</button>
-        <button class="entry-del-btn" title="Delete" style="width:30px;height:30px;border-radius:50%;background:rgba(255,107,107,.1);color:var(--error);display:flex;align-items:center;justify-content:center;font-size:15px">×</button>
-      </div>
+      <button type="button" class="meal-entry-main" aria-label="${esc(entry.food_name)}, ${kcalText}. Options">
+        <span class="meal-entry-icon" aria-hidden="true">${getFoodIcon(entry.food_name)}</span>
+        <span class="meal-entry-info">
+          <span class="meal-entry-name">${esc(entry.food_name)}</span>
+          <span class="meal-entry-sub">${isQuick
+            ? '<span style="color:var(--text-faint)">quick log</span>'
+            : `<span style="color:var(--text)">${fmt(entry.quantity_g)}g</span>`} <span style="color:var(--text-faint)">·</span>
+            <span style="color:var(--protein)">${fmt(entry.protein)}P</span>
+            <span style="color:var(--carbs)">${fmt(entry.carbs)}C</span>
+            <span style="color:var(--fat)">${fmt(entry.fat)}F</span>
+          </span>
+        </span>
+        <span class="meal-entry-kcal">${fmtE(entry.calories)}</span>
+        <svg class="meal-entry-more" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="13" cy="8" r="1.4" fill="currentColor"/>
+        </svg>
+      </button>
     `;
 
     makeEntryDraggable(entryEl, entry, onDone);
-    entryEl.querySelector('.entry-left-btn')?.addEventListener('click', () => openLeftover(entry, onDone));
-    entryEl.querySelector('.entry-copy-btn').addEventListener('click', () => openCopyEntry(entry, viewDate, onDone));
-    entryEl.querySelector('.entry-edit-btn').addEventListener('click', () => openEditEntry(entry, onDone, viewDate));
-    entryEl.querySelector('.entry-del-btn').addEventListener('click', async () => {
+
+    const deleteEntry = async () => {
       try {
         await api.delete(`/api/meals/entries/${entry.id}`);
         entryEl.style.opacity = '0'; entryEl.style.transition = 'opacity .2s';
         setTimeout(() => onDone?.(), 200);
         // Undo re-adds the same food+quantity to the same meal (macros recalc
-        // from the food record — same math that created the original entry).
+        // from the food record, same math that created the original entry).
         showToast(`${entry.food_name} deleted`, 'info', {
           actionLabel: 'Undo',
           onAction: async () => {
@@ -1542,6 +1593,18 @@ export function renderMealCard(session, viewDate, opts = {}, onDone) {
           },
         });
       } catch (err) { showToast(err.message, 'error'); }
+    };
+
+    entryEl.querySelector('.meal-entry-main').addEventListener('click', () => {
+      // A finished drag ends in a click on this same button. The drag already
+      // did its job (moved the food), so the sheet must not pop up after it.
+      if (entryEl.dataset.justDragged) { delete entryEl.dataset.justDragged; return; }
+      openEntryActions(entry, { canLeftover, kcalText }, {
+        edit:     () => openEditEntry(entry, onDone, viewDate),
+        copy:     () => openCopyEntry(entry, viewDate, onDone),
+        leftover: () => openLeftover(entry, onDone),
+        del:      deleteEntry,
+      });
     });
     sessionEl.appendChild(entryEl);
   });

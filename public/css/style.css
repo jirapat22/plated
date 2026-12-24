@@ -615,12 +615,56 @@ img { display: block; max-width: 100%; }
      showed a weight, some macros and four buttons, and not what you ate. */
   flex-wrap: wrap;
   align-items: center;
-  padding: 11px 14px;
+  /* Padding lives on .meal-entry-main now: the whole row is that one button,
+     so the tap area has to reach the row's edges. */
+  padding: 0;
   background: var(--surface);
   gap: 10px;
   position: relative;
   overflow: hidden;
 }
+/* The row's single button (it replaced four small ones). Fills the row so any
+   tap on it counts, and reacts straight away so you know the tap landed. */
+.meal-entry-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  text-align: left;
+  transition: background-color .15s ease;
+}
+.meal-entry-main:hover { background: var(--surface-2); }
+.meal-entry-main:active { background: var(--surface-2); }
+.meal-entry-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.meal-entry-icon { font-size: 20px; flex-shrink: 0; width: 30px; text-align: center; }
+.meal-entry-info, .meal-entry-sub { display: block; }
+/* Says "this row opens something" without being another button to aim at. */
+.meal-entry-more { flex-shrink: 0; color: var(--text-faint); }
+
+/* The food actions sheet (log.js openEntryActions). Full-width rows, 52px
+   tall: bigger than the 30px circles they replaced. */
+.action-list { display: flex; flex-direction: column; padding: 8px 8px 12px; }
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  text-align: left;
+  color: var(--text);
+  transition: background-color .15s ease;
+}
+.action-row svg { color: var(--text-muted); flex-shrink: 0; }
+.action-row:hover, .action-row:active { background: var(--surface-2); }
+.action-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Set apart from the rest by a gap and a rule, so a thumb aiming at Copy can't
+   slide onto it. Red text plus the bin icon, never the colour alone. */
+.action-row.danger { color: var(--error); margin-top: 8px; border-top: 1px solid var(--border-soft); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+.action-row.danger svg { color: var(--error); }
+
 .meal-entry + .meal-entry { border-top: 1px solid var(--border); }
 
 /* ── Dragging a food into another meal ──────────────────────────────────────
@@ -672,6 +716,8 @@ img { display: block; max-width: 100%; }
        1 1 0, 5em    108 / 230 / 209 / 182 (one line at Normal, wraps above it)
    Normal is byte-for-byte what it was: a 59px single-line row. */
 .meal-entry-info { flex: 1 1 0; min-width: 5em; }
+/* min-width:0 here, not 5em: there is no button cluster left to wrap under. */
+.meal-entry-main .meal-entry-info { min-width: 0; }
 .meal-entry-actions { display: flex; gap: 4px; flex-shrink: 0; margin-left: auto; }
 /* Up to two lines, then "...". One line cut "Levian Porkbelly Pie" to "Levian Porkbel..." on an
    iPhone, because the four round buttons take most of the row (re-audit 15/11/2026). */
@@ -1930,7 +1976,7 @@ canvas { max-width: 100%; }
 }
 :is(.today-view, .history-view) .meal-session-header { padding: 14px 16px; border-bottom-color: var(--border-soft); }
 :is(.today-view, .history-view) .meal-session-title { font-size: 14px; font-weight: 700; }
-:is(.today-view, .history-view) .meal-entry { padding: 12px 16px; }
+:is(.today-view, .history-view) .meal-entry-main { padding: 12px 16px; }
 :is(.today-view, .history-view) .meal-entry + .meal-entry,
 :is(.today-view, .history-view) .meal-session-footer,
 :is(.today-view, .history-view) .meal-session-add { border-color: var(--border-soft); }
