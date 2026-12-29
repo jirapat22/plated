@@ -54,3 +54,11 @@ test('the cache name changed with the assets', () => {
   // cache name and nobody gets them.
   assert.match(sw, /const CACHE_NAME = 'plated-v\d+';/);
 });
+
+test('every client module is preloaded by index.html', () => {
+  // A module left out still works, it just goes back to loading late (another round trip on a phone).
+  const html = fs.readFileSync(dir('index.html'), 'utf8');
+  const preloaded = [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]).sort();
+  const modules = [...listed].filter(p => p.startsWith('/js/') && p !== '/js/app.js').sort();
+  assert.deepStrictEqual(preloaded, modules);
+});

@@ -47,6 +47,37 @@
   <!-- No web fonts (calm redesign, 20/11/2026): Plated uses the system font so
        it looks the same offline and never waits on a third-party fetch. -->
   <link rel="stylesheet" href="/css/style.css" />
+  <!-- Fetch every module at once: without this they're found one import at a time, 5 round trips deep. -->
+  <link rel="modulepreload" href="/js/api.js" />
+  <link rel="modulepreload" href="/js/views/today.js" />
+  <link rel="modulepreload" href="/js/views/history.js" />
+  <link rel="modulepreload" href="/js/views/trends.js" />
+  <link rel="modulepreload" href="/js/views/foods.js" />
+  <link rel="modulepreload" href="/js/views/batches.js" />
+  <link rel="modulepreload" href="/js/views/presets.js" />
+  <link rel="modulepreload" href="/js/views/settings.js" />
+  <link rel="modulepreload" href="/js/views/log.js" />
+  <link rel="modulepreload" href="/js/components/barcode.js" />
+  <link rel="modulepreload" href="/js/components/onboarding.js" />
+  <link rel="modulepreload" href="/js/components/foodSearch.js" />
+  <link rel="modulepreload" href="/js/components/macroBar.js" />
+  <link rel="modulepreload" href="/js/utils/energy.js" />
+  <link rel="modulepreload" href="/js/utils/date.js" />
+  <link rel="modulepreload" href="/js/utils/foodIcon.js" />
+  <link rel="modulepreload" href="/js/utils/logCheck.js" />
+  <link rel="modulepreload" href="/js/utils/weekBudget.js" />
+  <link rel="modulepreload" href="/js/utils/nextMeal.js" />
+  <link rel="modulepreload" href="/js/utils/weightPace.js" />
+  <link rel="modulepreload" href="/js/utils/motion.js" />
+  <link rel="modulepreload" href="/js/utils/bugReport.js" />
+  <link rel="modulepreload" href="/js/utils/refresh.js" />
+  <link rel="modulepreload" href="/js/utils/phase.js" />
+  <link rel="modulepreload" href="/js/utils/stats.js" />
+  <link rel="modulepreload" href="/js/utils/ironlogState.js" />
+  <link rel="modulepreload" href="/js/utils/offlineStore.js" />
+  <link rel="modulepreload" href="/js/utils/writeQueue.js" />
+  <link rel="modulepreload" href="/js/utils/dragIntent.js" />
+  <link rel="modulepreload" href="/js/utils/batchState.js" />
   <title>Plated</title>
 </head>
 <body>
