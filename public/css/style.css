@@ -114,8 +114,8 @@
   --accent-hover: #5a3fc0;
   --accent-dim:   #ece7fb;
   --protein:      #1565C0;
-  --carbs:        #D97706;
-  --fat:          #A98200;   /* #FFCA28 vanishes on white */
+  --carbs:        #B45309;   /* dark enough to read as text on white (WCAG AA) */
+  --fat:          #8A6A00;   /* #FFCA28 vanishes on white */
   --fiber:        #388E3C;
   --success:      #267e4f;
   --warning:      #a05f00;
@@ -479,7 +479,7 @@ img { display: block; max-width: 100%; }
    stack filled the circle corner to corner — the "wonky" look. Smaller here,
    and a tighter margin: the hierarchy inside a small ring should read number,
    then hint, then denominator, and it has to fit the arc. */
-.ring-hint-sm { font-size: 10px; margin-top: 2px; }
+.ring-hint-sm { font-size: 11px; margin-top: 2px; }
 
 /* ─── Three-ring calorie layout (goal · burned · eat target) ── */
 .tri-rings {
@@ -1203,7 +1203,7 @@ canvas { max-width: 100%; }
   border-color: var(--accent);
 }
 .cal-day.has-data .cal-day-dot { background: var(--accent); }
-.cal-day-name { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+.cal-day-name { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
 .cal-day-num  { font-size: 16px; font-weight: 700; }
 .cal-day-dot  { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
 /* Future days (plan-ahead) read dimmer so "past | today | planned" scans at a glance */
@@ -1467,7 +1467,7 @@ canvas { max-width: 100%; }
      the pace text made the title wider. */
   .nl-details > summary:not(.calm-slim) { flex-wrap: wrap; }
   .nl-details > summary:not(.calm-slim) .nl-chev { order: 2; margin-left: auto; }
-  .gap-summary { order: 3; flex: 1 1 100%; margin-left: 0; font-size: 9px; }
+  .gap-summary { order: 3; flex: 1 1 100%; margin-left: 0; font-size: 11px; }
 }
 
 /* ─── Summary Cards Row ──────────────────────────────────── */
@@ -1748,21 +1748,18 @@ canvas { max-width: 100%; }
    cell's sub-label a line lower than its neighbours. margin-top:auto lands all
    three on one baseline however the labels break. */
 .stat-sub {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
   margin-top: auto;
   padding-top: 1px;
 }
 
-/* Phones: three cells share ~330px, so ~93px of text each. "real maint. kcal"
-   at 11px is right on that limit. Shrink the type a step rather than let every
-   verdict card wrap. */
+/* Phones: three cells share ~330px, so tighten the box, not the text: under 11px
+   is unreadable, a wrapped label is fine. */
 @media (max-width: 430px) {
   .stat-grid { gap: 6px; }
   .stat-cell { padding: 10px 4px; }
   .stat-num  { font-size: 18px; }
-  .stat-lbl  { font-size: 10px; }
-  .stat-sub  { font-size: 8px; }
 }
 
 .review-row {
